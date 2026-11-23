@@ -247,7 +247,8 @@ async function bootstrap(): Promise<void> {
   contextMenu = new ContextMenuService({
     i18n,
     callbacks: {
-      onTabAction: (action, tabId) => sendToFocused('app:tab-action', { action, tabId })
+      onTabAction: (action, tabId) => sendToFocused('app:tab-action', { action, tabId }),
+      onRendererAction: (action, payload) => sendToFocused('app:context-action', { action, payload })
     }
   })
 

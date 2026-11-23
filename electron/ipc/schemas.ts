@@ -153,12 +153,33 @@ export const localeSchema = z.object({ locale: z.enum(['auto', 'id', 'en']) })
 export const trayTooltipSchema = z.object({ text: z.string().max(256) })
 
 export const contextMenuSchema = z.object({
-  type: z.enum(['editor', 'preview', 'tab']),
+  type: z.enum(['editor', 'preview', 'tab', 'outline']),
   tabId: z.string().max(128).optional(),
   hasSelection: z.boolean().optional(),
   isEditable: z.boolean().optional(),
   isPinned: z.boolean().optional(),
-  filePath: z.string().max(8192).nullable().optional()
+  filePath: z.string().max(8192).nullable().optional(),
+  canUndo: z.boolean().optional(),
+  canRedo: z.boolean().optional(),
+  canPaste: z.boolean().optional(),
+  cursorOffset: z.number().int().min(0).optional(),
+  lineNumber: z.number().int().min(1).optional(),
+  headingId: z.string().max(256).nullable().optional(),
+  headingText: z.string().max(1024).nullable().optional(),
+  isBookmarked: z.boolean().optional(),
+  tags: z
+    .array(
+      z.object({
+        id: z.string().max(64),
+        label: z.string().max(64),
+        color: z.string().max(32)
+      })
+    )
+    .optional(),
+  proofingEnabled: z.boolean().optional(),
+  isLink: z.boolean().optional(),
+  linkUrl: z.string().max(4096).nullable().optional(),
+  clipboardHasContent: z.boolean().optional()
 })
 
 export const detachTabSchema = z.object({

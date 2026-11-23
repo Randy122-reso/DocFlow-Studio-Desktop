@@ -9,7 +9,10 @@ const DEFAULT_UI_STATE: UIState = {
   viewMode: 'split',
   isTocVisible: true,
   tocWidth: 240,
-  toolbarScrollLeft: 0
+  toolbarScrollLeft: 0,
+  outlineFollowMode: 'highlight+scroll',
+  activeHeadingId: null,
+  outlineFilter: 'all'
 }
 
 interface UIStore extends UIState {
@@ -17,6 +20,8 @@ interface UIStore extends UIState {
   togglePaged(): void
   toggleAutoScroll(): void
   toggleSyncToc(): void
+  setOutlineFollowMode(mode: 'off' | 'highlight' | 'highlight+scroll'): void
+  setActiveHeadingId(id: string | null): void
   setUIState(state: Partial<UIState>): void
   loadFromSettings(settings: { uiState?: Partial<UIState> }): void
 }
@@ -28,6 +33,8 @@ export const useUIStore = create<UIStore>((set, get) => ({
   togglePaged: () => set((s) => ({ isPagedMode: !s.isPagedMode })),
   toggleAutoScroll: () => set((s) => ({ autoScroll: !s.autoScroll })),
   toggleSyncToc: () => set((s) => ({ syncScrollWithToc: !s.syncScrollWithToc })),
+  setOutlineFollowMode: (mode) => set({ outlineFollowMode: mode }),
+  setActiveHeadingId: (id) => set({ activeHeadingId: id }),
   setUIState: (patch) => set((s) => ({ ...s, ...patch })),
   loadFromSettings: (settings) => {
     const patch = settings.uiState ?? {}
@@ -39,7 +46,9 @@ export const useUIStore = create<UIStore>((set, get) => ({
       viewMode: (patch.viewMode as UIState['viewMode']) || s.viewMode,
       isTocVisible: typeof patch.isTocVisible === 'boolean' ? patch.isTocVisible : s.isTocVisible,
       tocWidth: typeof patch.tocWidth === 'number' ? patch.tocWidth : s.tocWidth,
-      toolbarScrollLeft: typeof patch.toolbarScrollLeft === 'number' ? patch.toolbarScrollLeft : s.toolbarScrollLeft
+      toolbarScrollLeft: typeof patch.toolbarScrollLeft === 'number' ? patch.toolbarScrollLeft : s.toolbarScrollLeft,
+      outlineFollowMode: patch.outlineFollowMode || s.outlineFollowMode,
+      activeHeadingId: patch.activeHeadingId !== undefined ? patch.activeHeadingId : s.activeHeadingId
     }))
   }
 }))

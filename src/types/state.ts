@@ -7,4 +7,7 @@ export interface UIState {
   isTocVisible: boolean // Sidebar visibility
   tocWidth: number // Sidebar width in px
   toolbarScrollLeft: number // Toolbar horizontal scroll offset
+  outlineFollowMode?: 'off' | 'highlight' | 'highlight+scroll'
+  activeHeadingId?: string | null
+  outlineFilter?: 'all' | 'bookmarked'
 }

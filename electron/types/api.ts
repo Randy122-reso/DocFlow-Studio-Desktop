@@ -53,6 +53,7 @@ export interface DocFlowApi {
     onOpenFile(callback: (payload: { path: string }) => void): () => void
     onReady(callback: (payload: { version: string; platform: string }) => void): () => void
     onTabAction(callback: (payload: { action: string; tabId: string }) => void): () => void
+    onContextAction(callback: (payload: { action: string; payload?: Record<string, unknown> }) => void): () => void
   }
   file: {
     openDialog(): Promise<OpenResult>

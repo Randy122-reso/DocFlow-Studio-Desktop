@@ -14,6 +14,8 @@ import { useWindowTitle } from './hooks/useWindowTitle'
 import { useBookmarks } from './hooks/useBookmarks'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useScrollSync } from './hooks/useScrollSync'
+import { useOutlineSync } from './hooks/useOutlineSync'
+import { useProofing } from './hooks/useProofing'
 import { useTabManager } from './hooks/useTabManager'
 import { useTabPersistence } from './hooks/useTabPersistence'
 import { useMultiWindow } from './hooks/useMultiWindow'
@@ -31,6 +33,7 @@ import { FindInFilesPanel } from './components/FindInFilesPanel'
 import { DocumentEditor } from './components/DocumentEditor'
 import { DocumentViewer } from './components/DocumentViewer'
 import { TableOfContents } from './components/TableOfContents'
+import { ProofingPanel } from './components/ProofingPanel'
 import { StatusBar } from './components/StatusBar'
 import { DocumentSettingsPanel } from './components/DocumentSettingsPanel'
 import { ExportModal } from './components/ExportModal'
@@ -85,18 +88,28 @@ export default function App() {
 
   const editorRef = useRef<HTMLTextAreaElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
+  const tocContainerRef = useRef<HTMLElement | null>(null)
+  // headingsRef is updated each render so useOutlineSync always sees latest headings
+  // without violating hooks rules (§4.1)
+  const headingsRef = useRef<import('./types/document').HeadingItem[]>([])
   // Scroll positions live in refs while the user scrolls. They are only
   // committed to the tab store when switching tabs or closing the window, so
-  // scrolling never re-renders App/DocumentEditor/DocumentViewer (SOLUSI.md #3).
+  // scrolling never re-renders App/DocumentEditor/DocumentViewer (SOLUI.md #3).
   const editorScrollRef = useRef(0)
   const previewScrollRef = useRef(0)
   const activeTabIdRef = useRef(activeTabId)
 
   const { handleTocClick, handleEditorScroll } = useScrollSync(editorRef, previewRef)
+  // S1: Outline 3-way sync — called unconditionally at top-level (§4.1 hooks discipline)
+  const outlineSync = useOutlineSync({ editorRef, previewRef, tocContainerRef, headings: headingsRef as React.RefObject<import('./types/document').HeadingItem[]> })
+  // S2: Proofing — called unconditionally at top-level (§4.1)
+  const proofing = useProofing(activeTabId, content)
   const { findNext, findPrevious } = useFindReplace(editorRef)
   const bookmarkApi = useBookmarks(editorRef)
 
   const parsed = useMarkdownParser(deferredContent)
+  // Keep headingsRef in sync with parsed headings (mutating ref, no extra render)
+  headingsRef.current = parsed.headings
   const stats = useMemo(() => computeDocumentStats(content), [content])
   const codeBlocks = useMemo(() => extractCodeBlocks(content), [content])
 
@@ -602,6 +615,8 @@ export default function App() {
             stats={stats}
             theme={settings.theme}
             onSelect={focusHeading}
+            activeHeadingId={outlineSync.activeHeadingId}
+            containerRef={tocContainerRef}
           />
         )}
 
@@ -655,6 +670,12 @@ export default function App() {
             )}
           </div>
         </main>
+
+        {/* S2: ProofingPanel rendered inside workspace, collapsed when proofing is off */}
+        <ProofingPanel
+          activeTabId={activeTabId}
+          onJumpToIssue={(issue) => proofing.jumpToIssue(issue, editorRef.current)}
+        />
       </div>
 
       <StatusBar

@@ -1,6 +1,42 @@
 # Changelog
 
-## [1.6.2] — 2026-11-07
+## [1.7.0] — 2026-11-23
+
+Major release completing the four remaining packages of the v1.7 unified specification: 3-way outline synchronization, offline grammar & spelling proofing with toggle, outline bookmarks & tags with anchor re-resolution, and full native context menus across all four application contexts.
+
+### Added
+
+- **3-Way Outline Sync (S1 / D5 Upgrade)**:
+  - Added `useOutlineSync` with heading-anchored scroll-spy between Editor, Document Viewer, and Outline panel.
+  - Implemented anti-feedback-loop lock (`isLockedRef`) preventing ping-pong jumps during programmatic scrolling.
+  - Added `outlineFollowMode` (`off`, `highlight`, `highlight+scroll`) and `activeHeadingId` persistence in `uiStore`.
+  - Upgraded `TableOfContents` with interactive active heading tracking (`data-heading-id`, `.is-active`), bookmark indicators, filter toggles, and smooth auto-scrolling into view.
+
+- **Offline Proofing & Grammar Rules (S2 / D11)**:
+  - Local rule engine in `src/utils/grammarRules.ts` for consecutive duplicate words, double spacing, capitalization of sentence starts, and punctuation whitespace.
+  - Added `useProofing` hook with 500 ms debounce, 1000 ms timeout cap, and max 200 issue limitation with strict top-level hook discipline.
+  - Added `useProofingStore` to manage proofing toggle, target language (`auto`, `id`, `en`), and reactive per-tab issue lists.
+  - Added `ProofingPanel` component displaying reactive issue lists with click-to-jump navigation.
+  - Zero external cloud calls, 100% offline and sandbox compliant.
+
+- **Outline Bookmarks & Tags (S3 / D12)**:
+  - Added `OutlineBookmarkService` supporting `bookmarks.json` (**schemaVersion 1**) with atomic write (`.tmp` → rename).
+  - Implemented automatic anchor re-resolution (`reResolve`) updating line numbers when headings shift and marking deleted headings as `isStale: true` rather than silently discarding them.
+  - Multi-tag management per heading (up to 20 tags per heading, 100 tags per document) with custom label & hex colors.
+  - Added outline filtering by bookmark status directly in the `TableOfContents` sidebar.
+
+- **Full Native Context Menu Across 4 Contexts (S4)**:
+  - Refactored `ContextMenuService` into 4 dedicated builders: `buildEditorMenu`, `buildPreviewMenu`, `buildTabMenu`, and `buildOutlineMenu`.
+  - Added native clipboard paste validation directly in the main process (`clipboard.readText()`).
+  - Added support for Outline actions: Go to Heading, Copy Heading Text, Copy Heading Link, Bookmark/Remove Bookmark, Add/Filter by Tag, and Expand/Collapse All.
+  - Full bilingual localized action strings in Indonesian and English (`proofing.json`, `outline.json`, `contextMenu.json`).
+
+### Tests
+
+- All **151** unit and integration tests passing (`vitest run`), including dedicated test suites for `ContextMenuService`, `outlineSync`, `OutlineBookmarkService`, and `grammarRules`.
+- Full TypeScript strict typecheck passed clean across both main process and renderer (`npm run typecheck`).
+
+---
 
 Performance patch implementing the fixes from `SOLUSI.md` for buttery-smooth scrolling.
 

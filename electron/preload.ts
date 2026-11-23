@@ -45,7 +45,9 @@ const api: DocFlowApi = {
     onReady: (callback: (payload: { version: string; platform: string }) => void) =>
       subscribe<{ version: string; platform: string }>('app:ready', callback),
     onTabAction: (callback: (payload: { action: string; tabId: string }) => void) =>
-      subscribe<{ action: string; tabId: string }>('app:tab-action', callback)
+      subscribe<{ action: string; tabId: string }>('app:tab-action', callback),
+    onContextAction: (callback: (payload: { action: string; payload?: Record<string, unknown> }) => void) =>
+      subscribe<{ action: string; payload?: Record<string, unknown> }>('app:context-action', callback)
   },
   file: {
     openDialog: (): Promise<OpenResult> => ipcRenderer.invoke('file:openDialog'),

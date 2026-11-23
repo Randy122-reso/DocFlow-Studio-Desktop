@@ -1,0 +1,23 @@
+{
+  "proofing": "Proofing",
+  "enabled": "Proofing diaktifkan",
+  "disabled": "Proofing dinonaktifkan",
+  "toggleProofing": "Toggle Proofing",
+  "noIssues": "Tidak ada masalah ditemukan",
+  "noIssuesDetail": "Dokumen terlihat baik.",
+  "issueCount": "{{count}} masalah",
+  "issueCount_other": "{{count}} masalah",
+  "checkingGrammar": "Memeriksa tata bahasa…",
+  "language": "Bahasa proofing",
+  "languageAuto": "Otomatis",
+  "languageEn": "Inggris",
+  "languageId": "Bahasa Indonesia",
+  "severityInfo": "Info",
+  "severityWarning": "Peringatan",
+  "severityError": "Kesalahan",
+  "jumpToIssue": "Lompat ke masalah",
+  "panelTitle": "Proofing",
+  "turnOff": "Matikan proofing",
+  "turnOn": "Aktifkan proofing",
+  "suggestion": "Saran: {{text}}"
+}

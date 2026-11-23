@@ -7,6 +7,9 @@ import enFind from '../../src/locales/en/find.json'
 import enTabs from '../../src/locales/en/tabs.json'
 import enTray from '../../src/locales/en/tray.json'
 import enUpdate from '../../src/locales/en/update.json'
+import enProofing from '../../src/locales/en/proofing.json'
+import enOutline from '../../src/locales/en/outline.json'
+import enContextMenu from '../../src/locales/en/contextMenu.json'
 import idCommon from '../../src/locales/id/common.json'
 import idEditor from '../../src/locales/id/editor.json'
 import idErrors from '../../src/locales/id/errors.json'
@@ -14,6 +17,9 @@ import idFind from '../../src/locales/id/find.json'
 import idTabs from '../../src/locales/id/tabs.json'
 import idTray from '../../src/locales/id/tray.json'
 import idUpdate from '../../src/locales/id/update.json'
+import idProofing from '../../src/locales/id/proofing.json'
+import idOutline from '../../src/locales/id/outline.json'
+import idContextMenu from '../../src/locales/id/contextMenu.json'
 
 const DICTIONARIES = {
   en: {
@@ -23,7 +29,10 @@ const DICTIONARIES = {
     find: enFind,
     tabs: enTabs,
     tray: enTray,
-    update: enUpdate
+    update: enUpdate,
+    proofing: enProofing,
+    outline: enOutline,
+    contextMenu: enContextMenu
   },
   id: {
     common: idCommon,
@@ -32,7 +41,10 @@ const DICTIONARIES = {
     find: idFind,
     tabs: idTabs,
     tray: idTray,
-    update: idUpdate
+    update: idUpdate,
+    proofing: idProofing,
+    outline: idOutline,
+    contextMenu: idContextMenu
   }
 } as const
 

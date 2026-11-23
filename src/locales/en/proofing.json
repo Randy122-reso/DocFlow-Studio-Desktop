@@ -1,0 +1,23 @@
+{
+  "proofing": "Proofing",
+  "enabled": "Proofing enabled",
+  "disabled": "Proofing disabled",
+  "toggleProofing": "Toggle Proofing",
+  "noIssues": "No issues found",
+  "noIssuesDetail": "The document looks good.",
+  "issueCount": "{{count}} issue",
+  "issueCount_other": "{{count}} issues",
+  "checkingGrammar": "Checking grammar…",
+  "language": "Proofing language",
+  "languageAuto": "Automatic",
+  "languageEn": "English",
+  "languageId": "Bahasa Indonesia",
+  "severityInfo": "Info",
+  "severityWarning": "Warning",
+  "severityError": "Error",
+  "jumpToIssue": "Jump to issue",
+  "panelTitle": "Proofing",
+  "turnOff": "Turn off proofing",
+  "turnOn": "Turn on proofing",
+  "suggestion": "Suggestion: {{text}}"
+}

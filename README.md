@@ -6,11 +6,11 @@ DocFlow Studio Desktop adalah aplikasi desktop untuk menulis dokumen Markdown de
 mengatur tata letak halaman, dan mengekspor ke DOCX, PDF, DOC, HTML, atau Markdown. Semua pemrosesan
 dijalankan secara lokal; tidak ada konten dokumen yang dikirim ke jaringan.
 
-> **v1.6.2** — Unified Workspace, Tabs & Pinning, Find/Replace + Find in Files, Auto-Update, i18n Bahasa
-> Indonesia/Inggris, Tray, Multi-Window, Vector PDF Export, plus the full `SOLUSI.md` scroll-performance
-> patch (imperative gutter scrolling, layout zoom, content-visibility, ref-based scroll persistence).
+> **v1.7.0** — Unified Workspace, Tabs & Pinning, Find/Replace + Find in Files, Auto-Update, i18n Bahasa
+> Indonesia/Inggris, Tray, Multi-Window, Vector PDF Export, 3-Way Outline Sync, Offline Grammar Proofing,
+> Heading Bookmarks & Tags, and Full Native Context Menus (Editor, Preview, Tab, Outline).
 
-![Status](https://img.shields.io/badge/status-1.6.2%20stable-10b981)
+![Status](https://img.shields.io/badge/status-1.7.0%20stable-10b981)
 ![Electron](https://img.shields.io/badge/Electron-33-2b2b2b)
 ![React](https://img.shields.io/badge/React-19-087ea4)
 ![License](https://img.shields.io/badge/license-MIT-2f855a)
@@ -18,6 +18,13 @@ dijalankan secara lokal; tidak ada konten dokumen yang dikirim ke jaringan.
 ---
 
 ## Fitur utama
+
+### Outline, Proofing & Native Context Menus (v1.7.0)
+
+- **3-Way Outline Sync**: sinkronisasi presisi antara Editor, Preview, dan Table of Contents berbasis heading dengan anti feedback loop dan scroll lock.
+- **Offline Proofing**: pemeriksaan tata bahasa dan ejaan lokal tanpa cloud/AI (deteksi kata berulang, spasi ganda, kapitalisasi kalimat, tanda baca) dengan toggle aktif/nonaktif dan panel isu interaktif.
+- **Bookmark & Tag Heading**: penandaan heading di outline dengan penyimpanan atomik `bookmarks.json` v1, filter status bookmark, dan anchor re-resolve otomatis saat teks bergeser.
+- **Full Native Context Menus**: menu klik kanan native lengkap untuk Editor, Preview, Tab, dan Outline yang mendukung aksi bookmark, tag, formatting, copy link/source, serta validasi clipboard paste langsung di main process.
 
 ### Menulis & melihat
 

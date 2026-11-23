@@ -8,6 +8,7 @@ export interface DataPaths {
   session: string
   settings: string
   recent: string
+  bookmarks: string
   logs: string
   cache: string
 }
@@ -19,6 +20,7 @@ export function getDataPaths(): DataPaths {
     session: join(userData, 'session.json'),
     settings: join(userData, 'settings.json'),
     recent: join(userData, 'recent.json'),
+    bookmarks: join(userData, 'bookmarks.json'),
     logs: join(userData, 'logs'),
     cache: join(userData, 'cache')
   }

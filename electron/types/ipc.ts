@@ -71,6 +71,8 @@ export interface UIState {
   isTocVisible?: boolean
   tocWidth?: number
   toolbarScrollLeft?: number
+  outlineFollowMode?: 'off' | 'highlight' | 'highlight+scroll'
+  activeHeadingId?: string | null
 }
 
 export interface WindowBounds {
@@ -270,7 +272,7 @@ export interface UpdateCheckResult {
 
 /* ── Context menu ─────────────────────────────────────────────── */
 
-export type ContextMenuType = 'editor' | 'preview' | 'tab'
+export type ContextMenuType = 'editor' | 'preview' | 'tab' | 'outline'
 
 export interface ContextMenuRequest {
   type: ContextMenuType
@@ -279,4 +281,17 @@ export interface ContextMenuRequest {
   isEditable?: boolean
   isPinned?: boolean
   filePath?: string | null
+  canUndo?: boolean
+  canRedo?: boolean
+  canPaste?: boolean
+  cursorOffset?: number
+  lineNumber?: number
+  headingId?: string | null
+  headingText?: string | null
+  isBookmarked?: boolean
+  tags?: Array<{ id: string; label: string; color: string }>
+  proofingEnabled?: boolean
+  isLink?: boolean
+  linkUrl?: string | null
+  clipboardHasContent?: boolean
 }
