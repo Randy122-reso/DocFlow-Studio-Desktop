@@ -58,6 +58,7 @@ export default function App() {
   const loadOutlineBookmarks = useOutlineBookmarkStore((state) => state.loadForFile)
   const toggleOutlineBookmark = useOutlineBookmarkStore((state) => state.toggleHeadingBookmark)
   const setOutlineActiveTagFilter = useOutlineBookmarkStore((state) => state.setActiveTagFilter)
+  const reResolveOutlineBookmarks = useOutlineBookmarkStore((state) => state.reResolve)
 
   useEffect(() => {
     if (activeTab?.filePath) {
@@ -130,6 +131,19 @@ export default function App() {
   const bookmarkApi = useBookmarks(editorRef)
 
   const parsed = useMarkdownParser(deferredContent)
+
+  useEffect(() => {
+    if (activeTab?.filePath && parsed.headings.length > 0) {
+      void reResolveOutlineBookmarks(
+        activeTab.filePath,
+        parsed.headings.map((h, idx) => ({
+          slug: h.id,
+          text: h.text,
+          lineNumber: (h as { lineNumber?: number }).lineNumber ?? idx + 1
+        }))
+      )
+    }
+  }, [activeTab?.filePath, parsed.headings, reResolveOutlineBookmarks])
   // Keep headingsRef in sync with parsed headings (mutating ref, no extra render)
   headingsRef.current = parsed.headings
   const stats = useMemo(() => computeDocumentStats(content), [content])
@@ -490,6 +504,28 @@ export default function App() {
         case 'checkGrammarSelection':
           useProofingStore.getState().setPanelVisible(true)
           break
+        case 'addTag': {
+          if (payload?.headingId && currentTab?.filePath) {
+            const label = window.prompt('Tag label:')?.trim()
+            if (label) {
+              const tagId = `tag-${Date.now()}`
+              const store = useOutlineBookmarkStore.getState()
+              void store
+                .addOrUpdateTag({
+                  filePath: currentTab.filePath,
+                  tag: { id: tagId, label, color: '#3b82f6' }
+                })
+                .then(() =>
+                  store.setHeadingTags({
+                    filePath: currentTab.filePath!,
+                    headingSlug: String(payload.headingId),
+                    tagIds: [tagId]
+                  })
+                )
+            }
+          }
+          break
+        }
         default:
           break
       }
