@@ -61,6 +61,12 @@ describe('v1.7 runtime fixes', () => {
     expect(useUIStore.getState().outlineFilter).toBe('all')
   })
 
+  it('keeps viewMode as preview at start even if settings.uiState has split', () => {
+    useUIStore.setState({ viewMode: 'preview' })
+    useUIStore.getState().loadFromSettings({ uiState: { viewMode: 'split' } })
+    expect(useUIStore.getState().viewMode).toBe('preview')
+  })
+
   it('detects English vs Indonesian when grammar language is auto', () => {
     expect(detectLanguage('This is a simple test for the editor.')).toBe('en')
     expect(detectLanguage('Ini adalah contoh kalimat untuk pengujian.')).toBe('id')

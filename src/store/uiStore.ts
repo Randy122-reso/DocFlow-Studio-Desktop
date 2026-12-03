@@ -46,7 +46,7 @@ export const useUIStore = create<UIStore>((set, get) => ({
       isPagedMode: typeof patch.isPagedMode === 'boolean' ? patch.isPagedMode : s.isPagedMode,
       autoScroll: typeof patch.autoScroll === 'boolean' ? patch.autoScroll : s.autoScroll,
       syncScrollWithToc: typeof patch.syncScrollWithToc === 'boolean' ? patch.syncScrollWithToc : s.syncScrollWithToc,
-      viewMode: (patch.viewMode as UIState['viewMode']) || s.viewMode,
+      viewMode: s.viewMode,
       isTocVisible: typeof patch.isTocVisible === 'boolean' ? patch.isTocVisible : s.isTocVisible,
       tocWidth: typeof patch.tocWidth === 'number' ? patch.tocWidth : s.tocWidth,
       toolbarScrollLeft: typeof patch.toolbarScrollLeft === 'number' ? patch.toolbarScrollLeft : s.toolbarScrollLeft,
