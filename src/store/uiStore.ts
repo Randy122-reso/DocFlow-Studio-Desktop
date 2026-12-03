@@ -13,7 +13,7 @@ const DEFAULT_UI_STATE: UIState = {
   outlineFollowMode: 'highlight+scroll',
   activeHeadingId: null,
   outlineFilter: 'all',
-  isProofingPanelVisible: true,
+  isProofingPanelVisible: false,
   proofingPanelHeight: 200,
   bottomDockActiveTab: 'proofing'
 }

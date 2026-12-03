@@ -24,11 +24,11 @@ export interface ProofingStore {
 }
 
 export const useProofingStore = create<ProofingStore>((set) => ({
-  enabled: true,
+  enabled: false,
   grammarEnabled: true,
   spellcheckEnabled: true,
   language: 'auto',
-  panelVisible: true,
+  panelVisible: false,
   panelHeight: 200,
   issuesByTabId: {},
   isChecking: false,
