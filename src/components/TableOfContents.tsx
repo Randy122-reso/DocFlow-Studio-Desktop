@@ -1,5 +1,6 @@
 import { AlignLeft, Bookmark, Clock3, Hash, Tag, ToggleLeft, ToggleRight, Type } from 'lucide-react'
 import { useCallback, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useUIStore } from '../store/uiStore'
 import { useContextMenu } from '../hooks/useContextMenu'
 import type { DocumentStats, HeadingItem } from '../types/document'
@@ -15,6 +16,9 @@ interface TableOfContentsProps {
   containerRef?: React.RefObject<HTMLElement | null>
   /** Bookmarked heading slugs for the active document */
   bookmarkedHeadingIds?: Set<string>
+  onToggleBookmark?: (heading: HeadingItem) => void
+  tagsByHeadingId?: Map<string, Array<{ id: string; label: string; color: string }>>
+  onFilterByTag?: (tagId: string) => void
 }
 
 export function TableOfContents({
@@ -24,13 +28,17 @@ export function TableOfContents({
   onSelect,
   activeHeadingId,
   containerRef,
-  bookmarkedHeadingIds
+  bookmarkedHeadingIds,
+  onToggleBookmark,
+  tagsByHeadingId,
+  onFilterByTag
 }: TableOfContentsProps) {
   const ui = useUIStore()
   const activeId = activeHeadingId ?? ui.activeHeadingId
   const { handleContextMenu } = useContextMenu('outline')
 
   // Filter state
+  const { t } = useTranslation('outline')
   const outlineFilter = ui.outlineFilter ?? 'all'
 
   const filteredHeadings = useCallback((): HeadingItem[] => {
@@ -85,7 +93,7 @@ export function TableOfContents({
         <button
           type="button"
           className={`toc-filter-btn ${outlineFilter === 'bookmarked' ? 'active' : ''}`}
-          title={outlineFilter === 'bookmarked' ? 'Show all headings' : 'Show bookmarked only'}
+          title={outlineFilter === 'bookmarked' ? t('showAllHeadings', 'Show all headings') : t('showBookmarkedOnly', 'Show bookmarked only')}
           onClick={() =>
             useUIStore.getState().setUIState({
               outlineFilter: outlineFilter === 'bookmarked' ? 'all' : 'bookmarked'
@@ -108,7 +116,7 @@ export function TableOfContents({
       {visibleHeadings.length === 0 ? (
         <div className="toc-empty">
           <Hash size={18} />
-          <p>{outlineFilter === 'bookmarked' ? 'No bookmarks yet' : 'No headings yet'}</p>
+          <p>{outlineFilter === 'bookmarked' ? t('noBookmarksYet', 'No bookmarks yet') : t('noHeadingsYet', 'No headings yet')}</p>
           <span>
             {outlineFilter === 'bookmarked'
               ? 'Right-click a heading to bookmark it.'
@@ -120,20 +128,61 @@ export function TableOfContents({
           {visibleHeadings.map((heading) => {
             const isActive = heading.id === activeId
             const isBookmarked = bookmarkedHeadingIds?.has(heading.id) ?? false
+            const rowTags = tagsByHeadingId?.get(heading.id) ?? []
             return (
-              <button
+              <div
                 key={heading.id}
-                type="button"
-                data-heading-id={heading.id}
-                className={`toc-item level-${heading.level} ${isActive ? 'is-active' : ''} ${isBookmarked ? 'is-bookmarked' : ''}`}
-                onClick={() => onSelect(heading.id)}
+                className={`toc-row ${isActive ? 'is-active' : ''} ${isBookmarked ? 'is-bookmarked' : ''}`}
                 onContextMenu={(e) => handleHeadingContextMenu(e, heading)}
-                title={heading.text}
               >
-                <span className="toc-dash" />
-                {isBookmarked && <Bookmark size={10} className="toc-bookmark-icon" />}
-                <span className="toc-text">{heading.text}</span>
-              </button>
+                <button
+                  type="button"
+                  data-heading-id={heading.id}
+                  className={`toc-item level-${heading.level} ${isActive ? 'is-active' : ''} ${isBookmarked ? 'is-bookmarked' : ''}`}
+                  onClick={(e) => {
+                    onSelect(heading.id)
+                    if (typeof e.currentTarget.scrollIntoView === 'function') {
+                      e.currentTarget.scrollIntoView({ block: 'nearest' })
+                    }
+                  }}
+                  title={heading.text}
+                >
+                  <span className="toc-dash" />
+                  <span className="toc-text">{heading.text}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`toc-bookmark-btn ${isBookmarked ? 'is-bookmarked' : ''}`}
+                  style={{ width: 24, height: 24 }}
+                  aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark heading'}
+                  aria-pressed={isBookmarked}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onToggleBookmark?.(heading)
+                  }}
+                  title={isBookmarked ? 'Remove bookmark' : 'Bookmark heading'}
+                >
+                  <Bookmark size={12} />
+                </button>
+                {rowTags.length > 0 && (
+                  <div className="toc-row-tags">
+                    {rowTags.map((tag) => (
+                      <button
+                        key={tag.id}
+                        type="button"
+                        className="toc-tag-chip"
+                        style={{ borderColor: tag.color, color: tag.color }}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onFilterByTag?.(tag.id)
+                        }}
+                      >
+                        {tag.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             )
           })}
         </nav>

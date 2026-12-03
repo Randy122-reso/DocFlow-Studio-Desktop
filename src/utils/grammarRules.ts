@@ -16,6 +16,13 @@ export interface ProofingCheckOptions {
   timeoutMs?: number
 }
 
+export function detectLanguage(text: string): 'id' | 'en' {
+  const lower = text.toLowerCase()
+  const idWords = (lower.match(/\b(yang|dan|di|ke|dari|untuk|dengan|ini|itu|adalah|tidak|pada|atau|juga|dalam)\b/g) || []).length
+  const enWords = (lower.match(/\b(the|and|is|are|of|to|in|that|for|with|on|this|not|from|by)\b/g) || []).length
+  return enWords > idWords ? 'en' : 'id'
+}
+
 export function checkGrammar(
   text: string,
   options: ProofingCheckOptions = { language: 'auto', maxIssues: 200, timeoutMs: 1000 }
@@ -26,7 +33,7 @@ export function checkGrammar(
   const timeoutMs = options.timeoutMs || 1000
 
   const lines = text.split('\n')
-  const lang = options.language === 'auto' ? 'id' : options.language
+  const lang = options.language === 'auto' ? detectLanguage(text) : options.language
 
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
     if (Date.now() - startTime > timeoutMs || issues.length >= maxIssues) {

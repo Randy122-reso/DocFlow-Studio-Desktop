@@ -157,6 +157,47 @@ export interface DocFlowApi {
     hide(): Promise<{ ok: boolean }>
     setTooltip(text: string): Promise<{ ok: boolean }>
   }
+  bookmarks?: {
+    getFileRecord(filePath: string): Promise<{
+      ok: boolean
+      record?: {
+        filePath: string
+        tags: Array<{ id: string; label: string; color: string }>
+        bookmarks: Array<{
+          id: string
+          filePath: string | null
+          headingSlug: string
+          headingText: string
+          lineNumber: number
+          tagIds: string[]
+          createdAt: number
+          note?: string
+          isStale?: boolean
+        }>
+      }
+      error?: string
+    }>
+    toggle(payload: {
+      filePath: string
+      headingSlug: string
+      headingText: string
+      lineNumber: number
+      note?: string
+    }): Promise<{ ok: boolean; isBookmarked?: boolean; bookmark?: unknown; error?: string }>
+    setTags(payload: {
+      filePath: string
+      headingSlug: string
+      tagIds: string[]
+    }): Promise<{ ok: boolean; bookmark?: unknown; error?: string }>
+    addOrUpdateTag(payload: {
+      filePath: string
+      tag: { id: string; label: string; color: string }
+    }): Promise<{ ok: boolean; tag?: { id: string; label: string; color: string }; error?: string }>
+    reResolve(payload: {
+      filePath: string
+      headings: Array<{ slug: string; text: string; lineNumber: number }>
+    }): Promise<{ ok: boolean; bookmarks?: unknown[]; error?: string }>
+  }
 }
 
 export type { FilePayload }

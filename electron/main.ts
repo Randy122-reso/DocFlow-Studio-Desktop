@@ -20,6 +20,7 @@ import { I18nService } from './services/I18nService'
 import { TrayService } from './services/TrayService'
 import { WindowManager } from './services/WindowManager'
 import { ContextMenuService } from './services/ContextMenuService'
+import { OutlineBookmarkService } from './services/OutlineBookmarkService'
 import { applyMenu } from './menu'
 import { registerIpc } from './ipc'
 import type { AppSettings, Locale, RecentFile, ResolvedLocale, SessionState } from './types/ipc'
@@ -68,6 +69,7 @@ let i18n: I18nService
 let trayService: TrayService
 let windows: WindowManager
 let contextMenu: ContextMenuService
+let bookmarksService: OutlineBookmarkService
 let lastSettings: AppSettings
 let updateTimer: NodeJS.Timeout | null = null
 let updateInterval: NodeJS.Timeout | null = null
@@ -252,6 +254,11 @@ async function bootstrap(): Promise<void> {
     }
   })
 
+  bookmarksService = new OutlineBookmarkService({
+    filePath: join(app.getPath('userData'), 'bookmarks.json'),
+    logger
+  })
+
   const preloadPath = join(__dirname, '../preload/preload.js')
   windows = new WindowManager({
     preloadPath,
@@ -306,6 +313,7 @@ async function bootstrap(): Promise<void> {
     tray: trayService,
     windows,
     contextMenu,
+    bookmarks: bookmarksService,
     getFocusedWindow: focusedWindow,
     onRecentChanged: handleRecentChanged,
     onSessionSaved: () => rebuildMenu(),

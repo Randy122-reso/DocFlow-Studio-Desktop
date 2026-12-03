@@ -28,7 +28,7 @@ function subscribe<T>(channel: string, callback: (payload: T) => void): () => vo
   return () => ipcRenderer.removeListener(channel, listener)
 }
 
-const api: DocFlowApi = {
+const api: DocFlowApi & { proofing: Record<string, unknown> } = {
   app: {
     version: (): Promise<string> => ipcRenderer.invoke('app:version'),
     platform: (): Promise<string> => ipcRenderer.invoke('app:platform'),
@@ -171,7 +171,34 @@ const api: DocFlowApi = {
     show: (): Promise<{ ok: boolean }> => ipcRenderer.invoke('tray:show'),
     hide: (): Promise<{ ok: boolean }> => ipcRenderer.invoke('tray:hide'),
     setTooltip: (text: string): Promise<{ ok: boolean }> => ipcRenderer.invoke('tray:setTooltip', { text })
+  },
+  proofing: {
+    check: (payload: { tabId: string; content: string; language?: 'auto' | 'id' | 'en' }) =>
+      ipcRenderer.invoke('proofing:check', payload),
+    setEnabled: (enabled: boolean) => ipcRenderer.invoke('proofing:setEnabled', { enabled }),
+    setGrammarEnabled: (enabled: boolean) => ipcRenderer.invoke('proofing:setGrammarEnabled', { enabled }),
+    setSpellEnabled: (enabled: boolean) => ipcRenderer.invoke('proofing:setSpellEnabled', { enabled }),
+    setLanguage: (language: 'auto' | 'id' | 'en') => ipcRenderer.invoke('proofing:setLanguage', { language }),
+    setPanelVisible: (visible: boolean) => ipcRenderer.invoke('proofing:setPanelVisible', { visible })
+  },
+  bookmarks: {
+    getFileRecord: (filePath: string) => ipcRenderer.invoke('bookmarks:getFileRecord', { filePath }),
+    toggle: (payload: {
+      filePath: string
+      headingSlug: string
+      headingText: string
+      lineNumber: number
+      note?: string
+    }) => ipcRenderer.invoke('bookmarks:toggle', payload),
+    setTags: (payload: { filePath: string; headingSlug: string; tagIds: string[] }) =>
+      ipcRenderer.invoke('bookmarks:setTags', payload),
+    addOrUpdateTag: (payload: { filePath: string; tag: { id: string; label: string; color: string } }) =>
+      ipcRenderer.invoke('bookmarks:addOrUpdateTag', payload),
+    reResolve: (payload: {
+      filePath: string
+      headings: Array<{ slug: string; text: string; lineNumber: number }>
+    }) => ipcRenderer.invoke('bookmarks:reResolve', payload)
   }
 }
 
-contextBridge.exposeInMainWorld('docflow', api)
+contextBridge.exposeInMainWorld('docflow', api as DocFlowApi)

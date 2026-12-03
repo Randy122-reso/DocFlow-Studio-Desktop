@@ -13,6 +13,7 @@ import type { I18nService } from '../services/I18nService'
 import type { TrayService } from '../services/TrayService'
 import type { WindowManager } from '../services/WindowManager'
 import type { ContextMenuService } from '../services/ContextMenuService'
+import type { OutlineBookmarkService } from '../services/OutlineBookmarkService'
 import type { AppSettings, Locale, RecentFile, ResolvedLocale, SessionState } from '../types/ipc'
 import { registerFileHandlers } from './fileHandlers'
 import { registerRecentHandlers } from './recentHandlers'
@@ -25,6 +26,8 @@ import { registerFindHandlers } from './findHandlers'
 import { registerUpdateHandlers } from './updateHandlers'
 import { registerI18nHandlers } from './i18nHandlers'
 import { registerTrayHandlers } from './trayHandlers'
+import { registerProofingHandlers } from './proofingHandlers'
+import { registerBookmarkHandlers } from './bookmarkHandlers'
 
 export interface IpcDependencies {
   config: AppConfig
@@ -42,6 +45,7 @@ export interface IpcDependencies {
   tray: TrayService
   windows: WindowManager
   contextMenu: ContextMenuService
+  bookmarks: OutlineBookmarkService
   getFocusedWindow: () => Electron.BrowserWindow | null
   onRecentChanged: (files: RecentFile[]) => void
   onSessionSaved: (state: SessionState) => void
@@ -107,6 +111,14 @@ export function registerIpc(deps: IpcDependencies): void {
   registerTrayHandlers({
     tray: deps.tray,
     windows: deps.windows,
+    logger: deps.logger
+  })
+  registerProofingHandlers({
+    settings: deps.settings,
+    logger: deps.logger
+  })
+  registerBookmarkHandlers({
+    service: deps.bookmarks,
     logger: deps.logger
   })
 }

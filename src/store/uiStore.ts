@@ -12,7 +12,10 @@ const DEFAULT_UI_STATE: UIState = {
   toolbarScrollLeft: 0,
   outlineFollowMode: 'highlight+scroll',
   activeHeadingId: null,
-  outlineFilter: 'all'
+  outlineFilter: 'all',
+  isProofingPanelVisible: true,
+  proofingPanelHeight: 200,
+  bottomDockActiveTab: 'proofing'
 }
 
 interface UIStore extends UIState {
@@ -48,7 +51,8 @@ export const useUIStore = create<UIStore>((set, get) => ({
       tocWidth: typeof patch.tocWidth === 'number' ? patch.tocWidth : s.tocWidth,
       toolbarScrollLeft: typeof patch.toolbarScrollLeft === 'number' ? patch.toolbarScrollLeft : s.toolbarScrollLeft,
       outlineFollowMode: patch.outlineFollowMode || s.outlineFollowMode,
-      activeHeadingId: patch.activeHeadingId !== undefined ? patch.activeHeadingId : s.activeHeadingId
+      activeHeadingId: patch.activeHeadingId !== undefined ? patch.activeHeadingId : s.activeHeadingId,
+      outlineFilter: patch.outlineFilter === 'bookmarked' || patch.outlineFilter === 'all' ? patch.outlineFilter : s.outlineFilter
     }))
   }
 }))

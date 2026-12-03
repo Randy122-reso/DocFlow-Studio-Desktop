@@ -28,12 +28,13 @@ import { TabBar } from './components/TabBar'
 import { UpdateBanner } from './components/UpdateBanner'
 import { FormattingToolbar } from './components/FormattingToolbar'
 import { FindReplaceBar } from './components/FindReplaceBar'
-import { FindResultsPanel } from './components/FindResultsPanel'
-import { FindInFilesPanel } from './components/FindInFilesPanel'
+import { BottomDock } from './components/BottomDock'
 import { DocumentEditor } from './components/DocumentEditor'
 import { DocumentViewer } from './components/DocumentViewer'
 import { TableOfContents } from './components/TableOfContents'
-import { ProofingPanel } from './components/ProofingPanel'
+import { useOutlineBookmarkStore } from './store/outlineBookmarkStore'
+import { useBookmarkStore } from './store/bookmarkStore'
+import { useProofingStore } from './store/proofingStore'
 import { StatusBar } from './components/StatusBar'
 import { DocumentSettingsPanel } from './components/DocumentSettingsPanel'
 import { ExportModal } from './components/ExportModal'
@@ -52,6 +53,27 @@ function cursorFromOffset(content: string, offset: number): { line: number; colu
 export default function App() {
   const activeTabId = useTabStore((state) => state.activeTabId)
   const activeTab = useTabStore((state) => state.tabs.find((tab) => tab.id === state.activeTabId) ?? null)
+  const outlineRecordsByFile = useOutlineBookmarkStore((state) => state.recordsByFile)
+  const outlineActiveTagFilter = useOutlineBookmarkStore((state) => state.activeTagFilter)
+  const loadOutlineBookmarks = useOutlineBookmarkStore((state) => state.loadForFile)
+  const toggleOutlineBookmark = useOutlineBookmarkStore((state) => state.toggleHeadingBookmark)
+  const setOutlineActiveTagFilter = useOutlineBookmarkStore((state) => state.setActiveTagFilter)
+
+  useEffect(() => {
+    if (activeTab?.filePath) {
+      void loadOutlineBookmarks(activeTab.filePath)
+    }
+  }, [activeTab?.filePath, loadOutlineBookmarks])
+
+  const bookmarkedHeadingIds = useMemo(() => {
+    if (!activeTab?.filePath) return new Set<string>()
+    const record = outlineRecordsByFile[activeTab.filePath]
+    if (!record) return new Set<string>()
+    const list = outlineActiveTagFilter
+      ? record.bookmarks.filter((b) => b.tagIds.includes(outlineActiveTagFilter))
+      : record.bookmarks
+    return new Set(list.map((b) => b.headingSlug))
+  }, [activeTab?.filePath, outlineRecordsByFile, outlineActiveTagFilter])
   const tabCount = useTabStore((state) => state.tabs.length)
   const content = activeTab?.fileContent ?? ''
   const fileName = activeTab?.displayName ?? 'Welcome.md'
@@ -370,10 +392,114 @@ export default function App() {
       }
     })
 
+    const unsubscribeContextAction = window.docflow.app.onContextAction?.(({ action, payload }) => {
+      const textarea = editorRef.current
+      const currentTabId = useTabStore.getState().activeTabId
+      const currentTab = useTabStore.getState().tabs.find((tab) => tab.id === currentTabId) ?? null
+      switch (action) {
+        case 'pastePlainText': {
+          const text = typeof payload?.text === 'string' ? payload.text : ''
+          if (textarea && currentTabId && text) {
+            const start = textarea.selectionStart
+            const end = textarea.selectionEnd
+            const nextValue = textarea.value.slice(0, start) + text + textarea.value.slice(end)
+            useTabStore.getState().setBuffer(currentTabId, nextValue)
+            requestAnimationFrame(() => {
+              textarea.focus()
+              textarea.setSelectionRange(start + text.length, start + text.length)
+            })
+          }
+          break
+        }
+        case 'find':
+          openFind(false)
+          break
+        case 'replace':
+          openFind(true)
+          break
+        case 'copyMarkdown': {
+          const selected =
+            textarea && textarea.selectionStart !== textarea.selectionEnd
+              ? textarea.value.slice(textarea.selectionStart, textarea.selectionEnd)
+              : textarea?.value ?? ''
+          if (selected) void navigator.clipboard?.writeText(selected)
+          break
+        }
+        case 'copyHtml': {
+          const html = previewRef.current?.innerHTML ?? ''
+          if (html) void navigator.clipboard?.writeText(html)
+          break
+        }
+        case 'format': {
+          const style = payload?.style
+          if (style === 'bold' || style === 'italic' || style === 'link') {
+            handleFormat(style)
+          }
+          break
+        }
+        case 'toggleBookmark': {
+          if (payload?.headingId && currentTab?.filePath) {
+            void toggleOutlineBookmark({
+              filePath: currentTab.filePath,
+              headingSlug: String(payload.headingId),
+              headingText: String(payload.headingText ?? ''),
+              lineNumber: typeof payload.lineNumber === 'number' ? payload.lineNumber : 1
+            })
+          } else if (typeof payload?.lineNumber === 'number' && currentTabId) {
+            useBookmarkStore.getState().toggleBookmark(currentTabId, payload.lineNumber)
+          }
+          break
+        }
+        case 'filterByTag': {
+          const tagId = typeof payload?.tagId === 'string' ? payload.tagId : null
+          setOutlineActiveTagFilter(tagId)
+          break
+        }
+        case 'showBookmarkedOnly': {
+          const currentFilter = useUIStore.getState().outlineFilter ?? 'all'
+          useUIStore.getState().setUIState({
+            outlineFilter: currentFilter === 'bookmarked' ? 'all' : 'bookmarked'
+          })
+          break
+        }
+        case 'goToHeading': {
+          if (typeof payload?.headingId === 'string') {
+            focusHeading(payload.headingId)
+          }
+          break
+        }
+        case 'goToSource': {
+          if (typeof payload?.lineNumber === 'number' && textarea) {
+            const lines = textarea.value.split('\n')
+            const targetLine = Math.max(1, Math.min(payload.lineNumber, lines.length))
+            const offset = lines.slice(0, targetLine - 1).reduce((acc, l) => acc + l.length + 1, 0)
+            textarea.focus()
+            textarea.setSelectionRange(offset, offset)
+          }
+          break
+        }
+        case 'exportPdf':
+          openExport()
+          break
+        case 'toggleProofing': {
+          const next = !useProofingStore.getState().enabled
+          useProofingStore.getState().setEnabled(next)
+          void (window.docflow as unknown as { proofing?: { setEnabled: (v: boolean) => Promise<unknown> } }).proofing?.setEnabled(next)
+          break
+        }
+        case 'checkGrammarSelection':
+          useProofingStore.getState().setPanelVisible(true)
+          break
+        default:
+          break
+      }
+    })
+
     return () => {
       unsubscribeOpen()
       unsubscribeAction()
       unsubscribeTabAction()
+      unsubscribeContextAction?.()
     }
   }, [openExport, openFind, openFindInFiles, revealInFolder, t])
 
@@ -605,8 +731,6 @@ export default function App() {
       />
 
       <FindReplaceBar editorRef={editorRef} />
-      <FindResultsPanel editorRef={editorRef} />
-      <FindInFilesPanel editorRef={editorRef} />
 
       <div className="workspace">
         {uiState.isTocVisible && (
@@ -617,6 +741,7 @@ export default function App() {
             onSelect={focusHeading}
             activeHeadingId={outlineSync.activeHeadingId}
             containerRef={tocContainerRef}
+            bookmarkedHeadingIds={bookmarkedHeadingIds}
           />
         )}
 
@@ -671,12 +796,13 @@ export default function App() {
           </div>
         </main>
 
-        {/* S2: ProofingPanel rendered inside workspace, collapsed when proofing is off */}
-        <ProofingPanel
-          activeTabId={activeTabId}
-          onJumpToIssue={(issue) => proofing.jumpToIssue(issue, editorRef.current)}
-        />
       </div>
+
+      <BottomDock
+        activeTabId={activeTabId}
+        editorRef={editorRef}
+        onJumpToIssue={(issue) => proofing.jumpToIssue(issue, editorRef.current)}
+      />
 
       <StatusBar
         filePath={filePath}

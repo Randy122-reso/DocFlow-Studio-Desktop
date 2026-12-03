@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.7.1] — 2026-12-03
+
+### Fixed
+
+- **Native Context Menu Actions (`app:context-action`)**: Wired `window.docflow.app.onContextAction` subscriber in `src/App.tsx` so all editor, preview, and outline context menu actions (`pastePlainText`, `find`, `replace`, `copyMarkdown`, `copyHtml`, `format`, `toggleBookmark`, `filterByTag`, `showBookmarkedOnly`, `goToHeading`, `goToSource`, `exportPdf`, `toggleProofing`, `checkGrammarSelection`) execute at runtime.
+- **Outline Bookmarks & Tags IPC (S3)**: Wired `OutlineBookmarkService` into `electron/main.ts`, `electron/ipc/bookmarkHandlers.ts`, `electron/ipc/index.ts`, `electron/preload.ts`, and `electron/types/api.ts`; added `useOutlineBookmarkStore` (`src/store/outlineBookmarkStore.ts`) and passed `bookmarkedHeadingIds` to `TableOfContents` in `src/App.tsx`.
+- **Outline Filter Persistence**: Restored `outlineFilter` (`all` | `bookmarked`) in `uiStore.loadFromSettings`.
+- **Grammar Auto-Detection**: Added `detectLanguage` in `src/utils/grammarRules.ts` so `language: 'auto'` detects English vs Indonesian instead of always falling back to Indonesian.
+- **Jump-to-Issue Column Offset**: Clamped `columnStart`/`columnEnd` to line bounds in `useProofing.jumpToIssue`.
+- **Outline i18n**: Connected `TableOfContents` UI labels to `useTranslation('outline')` with fallback strings.
+
 ## [1.7.0] — 2026-11-23
 
 Major release completing the four remaining packages of the v1.7 unified specification: 3-way outline synchronization, offline grammar & spelling proofing with toggle, outline bookmarks & tags with anchor re-resolution, and full native context menus across all four application contexts.
@@ -33,8 +44,13 @@ Major release completing the four remaining packages of the v1.7 unified specifi
 
 ### Tests
 
-- All **151** unit and integration tests passing (`vitest run`), including dedicated test suites for `ContextMenuService`, `outlineSync`, `OutlineBookmarkService`, and `grammarRules`.
+- All **157** unit and integration tests passing (`vitest run`), including dedicated test suites for `ContextMenuService`, `outlineSync`, `OutlineBookmarkService`, `grammarRules`, and `revisi2` (Bottom Dock, granular proofing toggles, and clickable outline bookmark/tag).
 - Full TypeScript strict typecheck passed clean across both main process and renderer (`npm run typecheck`).
+
+### Updated (Revisi 2 — 2026-11-25)
+
+- **Proofing Bottom Dock & Granular Disable (S5)**: Moved `ProofingPanel` into a resizable `BottomDock` (120–400px, 3 tabs: `Proofing`, `Find Results`, `Find in Files`), separated Master / Grammar / Spell toggles + language selector + panel hide (`X`) without stopping the proofing engine, and added 6 `proofing:*` IPC handlers (`electron/ipc/proofingHandlers.ts`).
+- **Outline EnsureVisible & Clickable Bookmark/Tag (S6)**: Clicking any outline heading now calls `scrollIntoView({ block: 'nearest' })` on the outline item itself regardless of `followMode`, and each outline row now includes a clickable 24×24 bookmark button and clickable tag chips.
 
 ---
 

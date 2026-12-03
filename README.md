@@ -22,8 +22,8 @@ dijalankan secara lokal; tidak ada konten dokumen yang dikirim ke jaringan.
 ### Outline, Proofing & Native Context Menus (v1.7.0)
 
 - **3-Way Outline Sync**: sinkronisasi presisi antara Editor, Preview, dan Table of Contents berbasis heading dengan anti feedback loop dan scroll lock.
-- **Offline Proofing**: pemeriksaan tata bahasa dan ejaan lokal tanpa cloud/AI (deteksi kata berulang, spasi ganda, kapitalisasi kalimat, tanda baca) dengan toggle aktif/nonaktif dan panel isu interaktif.
-- **Bookmark & Tag Heading**: penandaan heading di outline dengan penyimpanan atomik `bookmarks.json` v1, filter status bookmark, dan anchor re-resolve otomatis saat teks bergeser.
+- **Offline Proofing**: pemeriksaan tata bahasa dan ejaan lokal tanpa cloud/AI (deteksi kata berulang, spasi ganda, kapitalisasi kalimat, tanda baca) di **Bottom Dock** bertab dengan toggle granular terpisah (Master, Grammar, Spell), pilihan bahasa (`auto`/`id`/`en`), serta panel isu interaktif.
+- **Bookmark & Tag Heading**: penandaan heading di outline dengan tombol bookmark 24×24 dan chip tag yang dapat diklik langsung per baris, penyimpanan atomik `bookmarks.json` v1, filter status bookmark, dan anchor re-resolve otomatis saat teks bergeser.
 - **Full Native Context Menus**: menu klik kanan native lengkap untuk Editor, Preview, Tab, dan Outline yang mendukung aksi bookmark, tag, formatting, copy link/source, serta validasi clipboard paste langsung di main process.
 
 ### Menulis & melihat

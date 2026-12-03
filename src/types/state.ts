@@ -10,4 +10,7 @@ export interface UIState {
   outlineFollowMode?: 'off' | 'highlight' | 'highlight+scroll'
   activeHeadingId?: string | null
   outlineFilter?: 'all' | 'bookmarked'
+  isProofingPanelVisible?: boolean
+  proofingPanelHeight?: number
+  bottomDockActiveTab?: 'proofing' | 'find' | 'findInFiles'
 }

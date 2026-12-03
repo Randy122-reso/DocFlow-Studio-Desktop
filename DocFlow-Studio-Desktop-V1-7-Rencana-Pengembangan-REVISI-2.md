@@ -1,6 +1,6 @@
-# DocFlow Studio Desktop v1.7 - Rencana Pengembangan (Unified, Tabs + FindReplace + Auto-Update + i18n + Tray + Multi-Window + Outline Sync + Proofing + Bookmark Tag + Context Menu Lengkap)
+# DocFlow Studio Desktop v1.7 - Rencana Pengembangan (Unified, Tabs + FindReplace + Auto-Update + i18n + Tray + Multi-Window + Outline Sync + Proofing Bottom Dock + Bookmark Tag + Context Menu Lengkap) - REVISI 2
 
-> **STATUS REVISI — CHECKLIST DONE (23 Nov 2026):** Proyek **hampir selesai**. Semua fondasi v1.6 (editing, tabs, Find/Replace, export, auto-update, i18n, tray, multi-window, signing, security inti) sudah **DONE**. Yang **masih SISA hanya 4 paket v1.7** di bawah. Jangan tandai v1.7 DONE sebelum keempatnya lulus §17 + §19.
+> **STATUS REVISI 2 — 25 Nov 2026 (perbaikan bug fatal dari screenshot + audit rencana):** Proyek **hampir selesai**. Semua fondasi v1.6 (editing, tabs, Find/Replace, export, auto-update, i18n, tray, multi-window, signing, security inti) sudah **DONE**. Yang **masih SISA hanya 4 paket v1.7** di bawah. Jangan tandai v1.7 DONE sebelum keempatnya lulus §17 + §19.
 >
 > | # | Paket SISA | Status lapangan saat ini (bukti screenshot) | Vonis |
 > | :-- | :--- | :--- | :--- |
@@ -8,8 +8,12 @@
 > | S2 | Enable/disable grammar checking | **0 hasil** untuk kata `grammar` / `spell`. Garis merah bergelombang di editor adalah spellcheck native Chromium/Electron, bukan grammar engine | Domain baru D11, belum ada sama sekali |
 > | S3 | Bookmark / tag di panel outline | Panel outline tanpa ikon bookmark, tanpa tag, tanpa filter. Di dokumen lama bookmark ditolak eksplisit (F2/F3) | Pindah dari out-of-scope ke in-scope sebagai D12 |
 > | S4 | Context menu editor lengkap | Context menu editor hanya **Cut, Copy, Paste, Select All**. Kerangka ada, isi minimal | Perlu perluas payload + 4 builder menu |
+> | S5 | Proofing Bottom Dock + disable granular (BARU, temuan audit 25 Nov 2026) | ProofingPanel di samping kanan, tanpa tombol disable di dalam viewer, 1 toggle mematikan semua, tidak ada state panel | Pindah ke Bottom Dock bertab di bawah, pisah mesin vs panel, 3 toggle terpisah |
+> | S6 | Outline klik + bookmark/tag bisa diklik (BARU, temuan screenshot) | Item outline hanya teks, klik sub-outline tidak auto-scroll outline, ikon bookmark dan chip tag tidak bisa diklik | Klik outline wajib ensureVisible, tiap baris punya tombol bookmark dan chip tag yang bisa diklik |
 >
 > **Cara baca dokumen ini:** setiap bab (§1–§20) kini ditutup dengan `### ✅ Checklist Done — §X`. `[x]` = DONE, sudah bisa diuji ulang. `[ ]` = SISA, itulah backlog terakhir. §17 + §19 adalah gerbang rilis: v1.7 baru DONE kalau semua `[ ]` di sana habis.
+>
+> **REVISI 2, apa yang berubah dan kenapa:** Revisi ini menutup 3 bug fatal perencanaan yang membuat screenshot terlihat salah, padahal implementasi sudah mengikuti rencana lama. 1) Proofing tidak punya opsi disable di dalam viewer. 2) Proofing viewer ditaruh di samping, bukan di bawah. 3) Outline tidak bisa diklik bookmark/tag-nya dan klik sub-outline tidak auto-scroll outline. Semua bab di bawah sudah diselaraskan ke 3 keputusan ini. Kalau ada bab yang masih menyebut proofing di samping atau `ProofingPanel` hilang saat OFF, anggap bab itu sudah usang dan ikuti §5, §11.11, §13.24, §14.1 Revisi 2. Jumlah IPC naik dari 56 ke 60 karena proofing butuh 4 channel baru. `settings.json` tetap v5, `session.json` tetap v6, `bookmarks.json` tetap v1, tidak ada naik schema baru, hanya tambah field di dalam v5.
 
 
 > **Tagline:** *Markdown authoring dan publication-grade export, native di Windows dan Linux. Sekarang dengan signed auto-update, bilingual UI (ID/EN), system tray, multi-window detach, vector PDF, Notepad++ class Find/Replace, outline sync 3 arah, proofing grammar dan spell yang bisa dimatikan, bookmark dan tag heading, serta native context menu lengkap.*
@@ -28,7 +32,7 @@
 
 > **Asumsi:** `TIMELINE_HINT` kosong, dipilih **60 hari kerja** (sekitar 12 minggu) untuk full v1.7. v1.7 dibangun dari blueprint v1.6 utuh ditambah 4 paket fitur baru. `STACK_PREFERENCES` kosong, Electron + React + Vite + TypeScript. `EXTERNAL_INTEGRATIONS` = tidak ada (full offline; update feed opsional F2). `NON_GOALS_HINTS` = cloud sync, backend, AI/Gemini, mobile, macOS, store publishing (F3).
 
-Dokumen ini adalah **perencanaan ulang dari awal untuk v1.7**, bukan patch tempelan di atas v1.6. Semua bab v1.6 dipertahankan strukturnya, dan 4 paket baru diintegrasikan ke setiap bab yang relevan: **(1) Outline Sync 3 arah** (editor, preview, panel outline), **(2) Proofing Grammar dan Spell offline dengan toggle enable/disable**, **(3) Bookmark dan Tag Heading di panel outline**, **(4) Native Context Menu lengkap** untuk editor, preview, tab, dan outline. Dibanding v1.6, v1.7 menambahkan **Domain D11 dan D12**, meng-upgrade **D5** dari TOC sync 2 arah menjadi scroll-spy 3 arah berbasis heading, dan meng-upgrade cross-cutting **Native Context Menu** dari 4 item menjadi menu lengkap per konteks. `session.json` naik ke **v6** (outline filter + proofing per tab), `settings.json` naik ke **v5** (proofing + outline + context menu prefs), file baru **`bookmarks.json` v1** (bookmark dan tag heading), dan IPC channel menjadi **56**. Cross-cutting concerns tetap: **Native Context Menu Lengkap**, **Resilient Toolbar (Overflow Scroll)**, **Full UI State Persistence**, **Proofing Offline**, dan **React Hooks Discipline**.
+Dokumen ini adalah **perencanaan ulang dari awal untuk v1.7**, bukan patch tempelan di atas v1.6. Semua bab v1.6 dipertahankan strukturnya, dan 4 paket baru diintegrasikan ke setiap bab yang relevan: **(1) Outline Sync 3 arah** (editor, preview, panel outline), **(2) Proofing Grammar dan Spell offline dengan toggle enable/disable**, **(3) Bookmark dan Tag Heading di panel outline**, **(4) Native Context Menu lengkap** untuk editor, preview, tab, dan outline. Dibanding v1.6, v1.7 menambahkan **Domain D11 dan D12**, meng-upgrade **D5** dari TOC sync 2 arah menjadi scroll-spy 3 arah berbasis heading, dan meng-upgrade cross-cutting **Native Context Menu** dari 4 item menjadi menu lengkap per konteks. `session.json` naik ke **v6** (outline filter + proofing per tab), `settings.json` naik ke **v5** (proofing + outline + context menu prefs), file baru **`bookmarks.json` v1** (bookmark dan tag heading), dan IPC channel menjadi **56**. Cross-cutting concerns tetap: **Native Context Menu Lengkap**, **Resilient Toolbar (Overflow Scroll)**, **Full UI State Persistence**, **Proofing Offline**, **Proofing Bottom Dock**, **Mesin vs Panel Dipisah**, dan **React Hooks Discipline**.
 
 
 ---
@@ -38,7 +42,7 @@ Dokumen ini adalah **perencanaan ulang dari awal untuk v1.7**, bukan patch tempe
 ### 0.1 Ringkasan eksekutif
 
 - [x] **Fondasi v1.6 DONE:** Markdown editing (textarea), formatting + preview, export DOCX/PDF vektor + raster/HTML/MD, file integration (assoc, recent, save-in-place, watcher, recovery), multi-tab (drag, pin, session restore, close guard), Find/Replace + Find All in Tabs + Find in Files, signed auto-update, i18n ID/EN, tray, multi-window detach, PDF vektor, security inti, build signed Win/Linux. — ✅ DONE
-- [x] **Kerangka v1.7 DONE sebagian:** D5/D11/D12 sudah dirancang di dokumen ini, `settings.json` v5 / `session.json` v6 / `bookmarks.json` v1 sudah dispesifikasikan, 56 channel IPC sudah didefinisikan, `ContextMenuService` skeleton 4 builder sudah ada. — ✅ DONE (spesifikasi)
+- [x] **Kerangka v1.7 DONE sebagian:** D5/D11/D12 sudah dirancang di dokumen ini, `settings.json` v5 / `session.json` v6 / `bookmarks.json` v1 sudah dispesifikasikan, 60 channel IPC sudah didefinisikan, `ContextMenuService` skeleton 4 builder sudah ada. — ✅ DONE (spesifikasi)
 - [ ] **S1 — Outline Sync 3 arah (D5 upgrade):** scroll-spy berbasis heading, bukan persentase. — ⏳ SISA
 - [ ] **S2 — Proofing Grammar & Spell dengan toggle (D11 baru):** Opsi A — tetap textarea + spellcheck native + panel issue, tanpa inline squiggle grammar custom. — ⏳ SISA
 - [ ] **S3 — Bookmark & Tag Heading di outline (D12 baru):** bookmark heading (bukan bookmark line Notepad++), tag, filter, anchor re-resolve. — ⏳ SISA
@@ -89,6 +93,39 @@ Dokumen ini adalah **perencanaan ulang dari awal untuk v1.7**, bukan patch tempe
 
 > **Estimasi total:** baseline v1.6 sudah DONE. Tambahan 4 paket = **13–18 hari kerja** dari titik ini. Total perencanaan v1.7 tetap **60 hari kerja** di §18 (sudah mencakup 4 paket). Angka 57–62 hari di analisis awal adalah rentang yang sama dengan pembulatan berbeda, bukan penambahan baru.
 
+### 0.3 Revisi 2: 3 keputusan yang mengunci semua bab (25 Nov 2026)
+
+Keputusan ini mengikat. Semua bab di bawah sudah ditulis ulang agar tidak bertabrakan dengan keputusan ini.
+
+**K1. Mesin proofing dipisah dari panel proofing.**
+- Matikan mesin: `proofing.enabled = false` menghentikan cek, membersihkan issue, mematikan timer. Ini mematikan grammar dan spell sekaligus.
+- Matikan grammar saja: `proofing.grammarEnabled = false` hanya mematikan rule engine grammar. Spellcheck native tetap jalan.
+- Matikan spell saja: `proofing.spellEnabled = false` hanya mematikan spellcheck native. Grammar tetap jalan. Di dokumen ini nama field di settings adalah `spellcheckEnabled`, alias `spellEnabled` di IPC dan UI merujuk ke field yang sama.
+- Sembunyikan panel: `proofing.panelVisible = false` hanya menyembunyikan Bottom Dock tab Proofing. Mesin tetap jalan di latar, issue tetap dihitung, StatusBar tetap tampil jumlah issue. Tombol X di header panel hanya menyembunyikan panel, tidak mematikan mesin.
+- Collapse panel: panel tetap tampil sebagai header dock setinggi 32, isi disembunyikan. Beda dengan sembunyikan total.
+- Tidak ada lagi 1 toggle yang mematikan semua tanpa pilihan. Tidak ada lagi panel yang hilang dan tidak bisa dihidupkan lagi dari tempatnya sendiri.
+
+**K2. Proofing viewer wajib di bawah, bukan di samping.**
+- Layout: Toolbar, TabBar, lalu baris tengah (Outline kiri, Editor tengah, Viewer kanan), lalu Bottom Dock selebar penuh, lalu StatusBar.
+- Bottom Dock berisi 3 tab: Proofing, Find Results, Find in Files. Hanya 1 tab tampil pada satu waktu. Tidak ada 3 panel bertumpuk vertikal.
+- Tinggi default 200, minimum 120, maksimum 400, resizable dengan splitter, persist di `proofing.panelHeight`.
+- Bottom Dock tetap di bawah di 3 viewMode: Editor Only, Split, Preview Only.
+- Dilarang menaruh `ProofingPanel` sebagai kolom kanan. Dilarang menaruhnya sebagai sibling sebelum `DocumentViewer` tanpa container layout.
+
+**K3. Outline wajib bisa diklik penuh dan klik wajib ensureVisible.**
+- Tiap baris outline punya: teks heading yang bisa diklik untuk lompat, tombol bookmark 24x24 yang bisa diklik, chip tag yang bisa diklik untuk filter.
+- Tombol bookmark selalu tampil kalau sudah di-bookmark, tampil saat hover atau fokus keyboard kalau belum.
+- Chip tag klik = filter outline ke tag itu. Klik lagi = kembali ke Semua.
+- Klik heading di outline wajib: set `activeHeadingId`, scroll editor ke lineNumber, scroll preview ke elementId, dan scroll outline sendiri ke item yang diklik dengan `scrollIntoView({block: 'nearest'})`, terlepas dari `followMode`. `followMode` hanya mengatur auto-scroll dari scroll editor atau preview, bukan dari klik outline.
+- Aturan lama yang melarang auto-scroll saat sumber adalah `outline-click` dihapus. Aturan itu yang membuat klik sub-outline tidak menggerakkan outline.
+
+**Konsekuensi angka:**
+- IPC: 56 ke 60. Tambah `proofing:setGrammarEnabled`, `proofing:setSpellEnabled`, `proofing:setLanguage`, `proofing:setPanelVisible`.
+- `ProofingSettings` tambah 2 field: `panelVisible`, `panelHeight`.
+- `UIState` tambah 3 field: `isProofingPanelVisible`, `proofingPanelHeight`, `bottomDockActiveTab`.
+- Tidak ada naik schema baru. `settings.json` tetap v5, `session.json` tetap v6.
+
+
 ---
 
 ## 1. Analisis Sintesis Domain
@@ -100,7 +137,7 @@ Dokumen ini adalah **perencanaan ulang dari awal untuk v1.7**, bukan patch tempe
 | D1 | Markdown Editing | buffer teks source-of-truth | `<textarea>` + `tabStore` + **Native Context Menu lengkap** + **Proofing Panel** |
 | D2 | Document Formatting dan Preview | tema, page, margin, header/footer | `documentStore` settings + `DocumentViewer` + **Preview Context Menu** + **scroll-spy heading** |
 | D3 | Multi-format Export | DOCX/PDF/DOC/HTML/MD + code script + **PDF vektor** | `docExport`/`pdfExport` (jsPDF raster + **`pdf-lib` vektor**) + `file:saveBinary` |
-| D4 | Desktop File Integration | assoc, recent, save-in-place, watcher, recovery | `FileService` + `FileProvider` + **56 IPC channels** |
+| D4 | Desktop File Integration | assoc, recent, save-in-place, watcher, recovery | `FileService` + `FileProvider` + **60 IPC channels** |
 | D5 | Advanced UI/UX State Sync | **Outline sync 3 arah**, auto-scroll, zoom, paged, copy MD, **overflow scroll**, **full state persistence** | `uiStore` + `useScrollSync` + `useOutlineSync` + `FormattingToolbar` + `useUiStatePersistence` |
 | D6 | Multi-Document Tabs | multi file, drag, **pin visual**, session restore, close guard | `tabStore` + `TabBar` + `useTabManager` + `useTabPersistence` |
 | D7 | Search dan Replace | Find/Replace + Find All in Tabs + Find in Files (normal/extended/**extended-unicode**/regex) | `searchStore` + `FindReplaceBar` + `FileSearchService` |
@@ -147,7 +184,7 @@ Dokumen ini adalah **perencanaan ulang dari awal untuk v1.7**, bukan patch tempe
 
 1. **Satu renderer SPA** dengan sandbox penuh (`nodeIntegration:false`, `contextIsolation:true`, `sandbox:true`), dipanggil dari beberapa `BrowserWindow` (multi-window) yang berbagi main process state.
 2. **Pemisahan state**: `tabStore` (dokumen/tab), `uiStore` (zoom, paged, viewMode, locale view, outline sync), `searchStore` (find), `updateStore` (status update), `proofingStore` (issue proofing per tab), `outlineStore` (bookmark, tag, filter outline). Persistensi lewat `settings:set` / `session:save` / `outline:save` (debounce).
-3. **IPC tervalidasi zod**, semua file/session/recent/settings/context-menu/find/**update**/**i18n**/**tray**/**window**/**proofing**/**outline** lewat `window.docflow.*` (**56 channel**).
+3. **IPC tervalidasi zod**, semua file/session/recent/settings/context-menu/find/**update**/**i18n**/**tray**/**window**/**proofing**/**outline** lewat `window.docflow.*` (**60 channel**).
 4. **Sinkronisasi DOM presisi**, `useScrollSync` + `useOutlineSync` per tab aktif, fail-safe, anti feedback loop dengan scroll source lock.
 5. **Hooks discipline**, semua `useUIStore()`, `useTabStore()`, `useSearchStore()`, `useUpdateStore()`, `useTabSession()`, `useScrollSync()`, `useOutlineSync()`, `useContextMenu()`, `useFindReplace()`, `useI18n()`, `useUpdate()`, `useProofing()`, `useOutlineBookmarks()` dipanggil di **top-level** komponen.
 6. **Build matrix CI** Windows + Linux publish artifact **signed** + `latest.yml` + `SHA256SUMS` per channel (`stable`, `beta`).
@@ -225,7 +262,7 @@ Dokumen ini adalah **perencanaan ulang dari awal untuk v1.7**, bukan patch tempe
 - Editor split-view + preview terformat; 5 tema, 3 paper tone, A4/Letter, margin, header/footer, nomor halaman.
 - TOC otomatis, statistik dokumen, paged vs continuous.
 - **Native Context Menu lengkap**: editor, preview, tab, outline. Lihat §11.6 dan §13.9 untuk spesifikasi per konteks.
-- **Proofing**: spellcheck native + grammar rule engine lokal, toggle enable/disable, panel issue, klik issue lompat ke baris.
+- **Proofing**: spellcheck native + grammar rule engine lokal, 3 toggle terpisah (master, grammar, spell) + bahasa + panelVisible, panel issue di Bottom Dock di bawah, klik issue lompat ke baris. Tombol X hanya sembunyikan panel, bukan matikan mesin.
 
 **Multi-Document Tabs (D6)**, upgrade v1.6 dipertahankan
 - **Tab Pinning visual**: ikon pin muncul pada tab pinned; pinned tab **dipaksa di urutan kiri**, tidak dapat di-drag melewati tab non-pinned; **Ctrl+W** pada pinned tab ke konfirmasi; "Close Others"/"Close to Right" melewati pinned tab.
@@ -248,7 +285,7 @@ Dokumen ini adalah **perencanaan ulang dari awal untuk v1.7**, bukan patch tempe
 
 **UI/UX sync (D5)**, **upgrade besar v1.7**
 - FormattingToolbar lengkap + overflow scroll; zoom 85-200% (preset Fit/Reset); **outline sync 3 arah**; auto-scroll; full UI state persistence.
-- **Outline Sync 3 arah**: (1) editor scroll ke preview, (2) preview scroll ke editor, (3) editor/preview scroll ke panel outline dengan highlight + auto-scroll outline ke item aktif. Klik outline tetap scroll editor + preview.
+- **Outline Sync 3 arah**: (1) editor scroll ke preview, (2) preview scroll ke editor, (3) editor/preview scroll ke panel outline dengan highlight + auto-scroll outline ke item aktif. Klik outline tetap scroll editor + preview, plus wajib ensureVisible ke item yang diklik di outline sendiri, terlepas dari followMode.
 - **Outline follow mode**: `off`, `highlight`, `highlight+scroll`. Default `highlight+scroll`.
 - **Anti feedback loop**: scroll programatik tidak memicu scroll balik.
 - **Heading-anchored sync**: pemetaan `lineNumber` ke `elementId` ke `outlineItemId`, bukan hanya persentase scroll. Persentase hanya fallback kalau heading tidak ditemukan.
@@ -285,8 +322,8 @@ Dokumen ini adalah **perencanaan ulang dari awal untuk v1.7**, bukan patch tempe
 - **Bahasa**: `auto` mengikuti locale, atau paksa `id` / `en`.
 
 **Outline Bookmark dan Tag (D12)**, **BARU v1.7**
-- **Bookmark heading**: toggle bookmark per heading dari panel outline, dari context menu outline, atau dari context menu editor (heading terdekat). Ikon bookmark terlihat di outline.
-- **Tag heading**: satu heading bisa punya banyak tag. Tag punya label dan warna. Tambah/hapus/rename tag dari outline dan context menu outline.
+- **Bookmark heading**: toggle bookmark per heading dari tombol bookmark 24x24 di tiap baris outline, dari context menu outline, atau dari context menu editor (heading terdekat). Ikon bookmark bisa diklik langsung di baris outline.
+- **Tag heading**: satu heading bisa punya banyak tag. Tag punya label dan warna. Chip tag di tiap baris outline bisa diklik untuk filter. Tambah/hapus/rename tag dari outline dan context menu outline.
 - **Filter outline**: Semua, Bookmarked saja, atau per tag. Filter tampil di atas panel outline + di StatusBar kalau aktif.
 - **Anchor re-resolve**: bookmark disimpan sebagai `headingSlug + headingText + lineNumber`. Saat load atau setelah edit, cari slug dulu, lalu teks heading terdekat. Kalau tidak ketemu, tandai stale, jangan hapus diam-diam.
 - **Persist**: bookmark dan definisi tag di `bookmarks.json` v1, keyed by `filePath`. Dokumen tanpa path (Untitled) memakai `tabId` sementara sampai disimpan.
@@ -431,7 +468,7 @@ return (
 │       └──────────────┴──────────────────┼────────────────────┘                 │
 │                                         │                                      │
 │                        ┌────────────────▼─────────────────┐                    │
-│                        │  IPC Registry (56 channels)      │                    │
+│                        │  IPC Registry (60 channels)      │                    │
 │                        │  zod-validated · rate-limited    │                    │
 │                        └────────────────┬─────────────────┘                    │
 │  ┌──────────────┐  ┌────────────┐  ┌────▼──────────┐  ┌──────────────┐        │
@@ -468,13 +505,14 @@ return (
 │  │ Document     │  │ Document Viewer             │  │ TOC / Outline│           │
 │  │ Editor       │  │ (DOM ref + scroll-spy)    │  │ Side bar     │           │
 │  │ (textarea)   │◄─┤ [Native Context Menu]       │  │ [Bookmark]   │           │
-│  │ [Ctx Menu]   │  │                             │  │ [Tag filter] │           │
+│  │ [Ctx Menu]   │  │                             │  │ [Bookmark btn│           │
+│  │              │  │                             │  │  + Tag chip] │           │
 │  └──────┬───────┘  └────────────┬────────────────┘  └──────┬───────┘           │
 │         └───────────────────────┼──────────────────────────┘                   │
 │  ┌──────────────────────────────▼───────────────────────────────────────────┐  │
-│  │ FindResultsPanel (results grouped by tab · collapsible)                  │  │
-│  │ FindInFilesPanel (results grouped by file · collapsible)                 │  │
-│  │ ProofingPanel (issues per active tab · click to jump)                    │  │
+│  │ Bottom Dock (1 container, 3 tab, hanya 1 tampil)                         │  │
+│  │ [Proofing | Find Results | Find in Files]  tinggi 200, resizable          │  │
+│  │ ProofingPanel di dalam tab Proofing, bukan kolom kanan                    │  │
 │  └──────────────────────────────────────────────────────────────────────────┘  │
 │                    ┌────────────▼────────────┐                                 │
 │                    │  Zustand                │                                 │
@@ -508,19 +546,19 @@ return (
 9. **Tray flow** - klik kanan tray ke `TrayService` menu native ke aksi (Show Window / New Tab / Recent Files / Check for Updates / Quit).
 10. **Save flow** - Ctrl+S ke `tabStore.saveTab(activeTabId)` ke `file:save(path, content, expectedMtime)` ke atomic write ke `savedContent := content; dirty := false`.
 11. **Close window flow** - `window.on('close')` ke jika ada tab dirty ke `dialog:confirmUnsaved` per tab berurutan (Save All / Discard All / Cancel). Jika window terakhir dan `minimizeToTray` ON ke sembunyikan, bukan quit.
-12. **Outline sync flow** - scroll editor/preview ke `useOutlineSync.onScroll(source)` ke tentukan heading aktif via IntersectionObserver + mapping line ke restore `activeHeadingId` ke outline panel `scrollIntoView({block:'nearest'})` kalau follow mode `highlight+scroll`.
-13. **Proofing flow** - ketik berhenti 500ms ke `useProofing.check(activeTab)` ke `ProofingService` rule engine lokal ke `proofingStore.setIssues(tabId, issues)` ke `ProofingPanel` render. Toggle OFF ke `proofingStore.clearIssues(tabId)` + hentikan timer.
-14. **Bookmark/tag flow** - klik bookmark di outline ke `outlineStore.toggleBookmark(filePath, heading)` ke debounce ke `outline:save` ke `bookmarks.json` atomic write. Filter outline ke `outlineStore.setFilter()` ke `session:save` untuk filter terakhir.
+12. **Outline sync flow** - scroll editor/preview ke `useOutlineSync.onScroll(source)` ke tentukan heading aktif via IntersectionObserver + mapping line ke restore `activeHeadingId` ke outline panel `scrollIntoView({block:'nearest'})` kalau follow mode `highlight+scroll`. Klik outline selalu `ensureVisible` ke item yang diklik, terlepas dari followMode, lihat §11.10 Revisi 2.
+13. **Proofing flow** - ketik berhenti 500ms ke `useProofing.check(activeTab)` ke `ProofingService` rule engine lokal ke `proofingStore.setIssues(tabId, issues)` ke `ProofingPanel` di Bottom Dock render. Toggle master OFF ke `proofingStore.clearIssues(tabId)` + hentikan timer + matikan grammar dan spell. Toggle grammar saja atau spell saja hanya mematikan bagian itu, lihat §11.11 Revisi 2. Tombol X hanya sembunyikan panel, tidak mematikan mesin.
+14. **Bookmark/tag flow** - klik tombol bookmark 24x24 di baris outline atau klik chip tag di baris outline ke `outlineStore.toggleBookmark` atau `setFilter` ke debounce ke `outline:save` ke `bookmarks.json` atomic write. Filter outline ke `outlineStore.setFilter()` ke `session:save` untuk filter terakhir. Bookmark dan tag wajib bisa diklik dari baris outline, bukan hanya dari context menu.
 15. **Context menu flow** - right-click editor/preview/tab/outline ke `useContextMenu(type, payload)` ke IPC `app:showContextMenu` ke `ContextMenuService.buildTemplate()` i18n-aware + state-aware (canUndo, canPaste, isBookmarked, proofingEnabled) ke `Menu.popup()` ke eksekusi aksi native atau renderer via IPC balik.
 
 
 ### ✅ Checklist Done — §5 Arsitektur Terpadu
 
-- [x] Diagram main process (menu, FileService, Recent, WindowManager, IPC 56 channel, Settings, FileSearch, Update, I18n, Tray, ContextMenu, Dialog) jalan. — ✅ DONE
+- [x] Diagram main process (menu, FileService, Recent, WindowManager, IPC 60 channel, Settings, FileSearch, Update, I18n, Tray, ContextMenu, Dialog) jalan. — ✅ DONE
 - [x] Renderer SPA (Toolbar, UpdateBanner, FindReplaceBar, TabBar, Editor, Viewer, TOC, Find panels) + 4 store inti (`tabStore`, `uiStore`, `searchStore`, `updateStore`) jalan. — ✅ DONE
 - [x] Alur open / edit / tab switch / close / detach / find / update / i18n / tray / save / close-window jalan. — ✅ DONE
-- [ ] `ProofingService` + `grammarRules` + `proofingStore` + `useProofing` + `ProofingPanel` (alur §5 no. 13). — ⏳ SISA (S2)
-- [ ] `OutlineBookmarkService` + `outlineStore` + `useOutlineBookmarks` + `useOutlineSync` + TOC interaktif (alur §5 no. 12 + 14). — ⏳ SISA (S1 + S3)
+- [ ] `ProofingService` + `grammarRules` + `proofingStore` + `useProofing` + `ProofingPanel` di Bottom Dock + `BottomDock` (alur §5 no. 13, Revisi 2: 3 toggle + X sembunyikan panel + resize persist). — ⏳ SISA (S2 + S5)
+- [ ] `OutlineBookmarkService` + `outlineStore` + `useOutlineBookmarks` + `useOutlineSync` + TOC interaktif (alur §5 no. 12 + 14, Revisi 2: klik ensureVisible + tombol bookmark 24x24 + chip tag klik). — ⏳ SISA (S1 + S3 + S6)
 - [ ] `ContextMenuService` 4 builder (`buildEditorMenu` / `buildPreviewMenu` / `buildTabMenu` / `buildOutlineMenu`) + payload state-aware (alur §5 no. 15). — ⏳ SISA (S4)
 - [x] Filesystem + OS integration (path data, update feed, assoc, tray, signing) jalan. — ✅ DONE
 
@@ -926,7 +964,7 @@ DOCFLOW_TRAY_START_MINIMIZED=false
 # ── Multi-Window (v1.6, dipertahankan) ──
 DOCFLOW_MAX_WINDOWS=5
 
-# ── Proofing (BARU v1.7) ──
+# ── Proofing (BARU v1.7, REVISI 2: panel dipisah dari mesin) ──
 DOCFLOW_PROOFING_ENABLED=true
 DOCFLOW_PROOFING_GRAMMAR_ENABLED=true
 DOCFLOW_PROOFING_SPELL_ENABLED=true
@@ -934,6 +972,8 @@ DOCFLOW_PROOFING_LANGUAGE=auto            # auto | id | en
 DOCFLOW_PROOFING_DEBOUNCE_MS=500
 DOCFLOW_PROOFING_MAX_ISSUES=200
 DOCFLOW_PROOFING_TIMEOUT_MS=1000
+DOCFLOW_PROOFING_PANEL_VISIBLE=true       # REVISI 2: hanya sembunyikan panel, mesin tetap jalan
+DOCFLOW_PROOFING_PANEL_HEIGHT=200         # REVISI 2: default 200, min 120, max 400, resizable
 
 # ── Outline Bookmark Tag (BARU v1.7) ──
 DOCFLOW_OUTLINE_MAX_HEADINGS=5000
@@ -985,7 +1025,9 @@ DOCFLOW_E2E_MODE=false
     "spellcheckEnabled": true,
     "grammarEnabled": true,
     "language": "auto",
-    "checkWhileTyping": true
+    "checkWhileTyping": true,
+    "panelVisible": true,
+    "panelHeight": 200
   },
   "outline": {
     "followMode": "highlight+scroll",
@@ -1001,7 +1043,10 @@ DOCFLOW_E2E_MODE=false
     "isTocVisible": true,
     "tocWidth": 280,
     "toolbarScrollLeft": 0,
-    "activeHeadingId": null
+    "activeHeadingId": null,
+    "isProofingPanelVisible": true,
+    "proofingPanelHeight": 200,
+    "bottomDockActiveTab": "proofing"
   }
 }
 ```
@@ -1081,7 +1126,7 @@ DOCFLOW_E2E_MODE=false
 
 **Aturan migrasi:**
 - `session.schemaVersion` v5 ke v6: tambah `activeHeadingId: null` dan `outlineFilter: 'all'` per tab. Migrasi di `SessionService.migrate`.
-- `settings.schemaVersion` v4 ke v5: tambah `proofing` dan `outline`, tambah `activeHeadingId` di `uiState`. Migrasi di `SettingsService.migrate`. Nilai default proofing ON, outline follow `highlight+scroll`.
+- `settings.schemaVersion` v4 ke v5: tambah `proofing` dan `outline`, tambah `activeHeadingId` di `uiState`. Migrasi di `SettingsService.migrate`. Nilai default proofing ON, outline follow `highlight+scroll`. REVISI 2: di dalam v5 yang sama, tambah `proofing.panelVisible = true` dan `proofing.panelHeight = 200` untuk file lama yang belum punya 2 field itu, dan tambah `uiState.isProofingPanelVisible = true`, `uiState.proofingPanelHeight = 200`, `uiState.bottomDockActiveTab = 'proofing'`. Tidak ada naik ke v6 untuk settings, karena ini tambah field di dalam v5 yang sama.
 - `bookmarks.json` tidak ada ke v1: buat file kosong `{ schemaVersion: 1, files: [] }` saat pertama kali bookmark/tag dipakai.
 - Env var divalidasi sebelum `app.whenReady()`; invalid ke `dialog.showErrorBox` + `app.exit(1)`.
 - **`savedContent` TIDAK di-persist**, di-reload dari disk saat restore.
@@ -1091,7 +1136,7 @@ DOCFLOW_E2E_MODE=false
 ### ✅ Checklist Done — §9 Environment Variables / Konfigurasi
 
 - [x] Env Core, Files, Tabs, Find, Recent, UI Defaults, i18n, Update, Tray, Multi-Window, Security, CI Signing jalan + fail-fast di boot. — ✅ DONE
-- [ ] Env **Proofing (BARU v1.7):** `DOCFLOW_PROOFING_ENABLED`, `DOCFLOW_PROOFING_LANGUAGE`, `DOCFLOW_PROOFING_DEBOUNCE_MS`, `DOCFLOW_PROOFING_MAX_ISSUES`, `DOCFLOW_PROOFING_TIMEOUT_MS`. — ⏳ SISA (S2)
+- [ ] Env **Proofing (BARU v1.7, Revisi 2):** `DOCFLOW_PROOFING_ENABLED`, `DOCFLOW_PROOFING_GRAMMAR_ENABLED`, `DOCFLOW_PROOFING_SPELL_ENABLED`, `DOCFLOW_PROOFING_LANGUAGE`, `DOCFLOW_PROOFING_DEBOUNCE_MS`, `DOCFLOW_PROOFING_MAX_ISSUES`, `DOCFLOW_PROOFING_TIMEOUT_MS`, `DOCFLOW_PROOFING_PANEL_VISIBLE`, `DOCFLOW_PROOFING_PANEL_HEIGHT`. — ⏳ SISA (S2 + S5)
 - [ ] Env **Outline Bookmark/Tag (BARU v1.7):** `DOCFLOW_OUTLINE_MAX_HEADINGS`, `DOCFLOW_OUTLINE_MAX_BOOKMARKS`, `DOCFLOW_OUTLINE_MAX_TAGS`, `DOCFLOW_BOOKMARKS_FILE`. — ⏳ SISA (S3)
 - [ ] Migrasi runtime: `settings.json` v4→v5 (tambah `proofing`, `outline`, `activeHeadingId`), `session.json` v5→v6 (tambah `activeHeadingId` + `outlineFilter`), `bookmarks.json` tidak ada→v1. — ⏳ SISA (S2 + S3)
 
@@ -1163,6 +1208,10 @@ export interface UIState {
   toolbarScrollLeft: number;
   outlineFollowMode: 'off' | 'highlight' | 'highlight+scroll'; // BARU v1.7
   activeHeadingId: string | null; // BARU v1.7
+  // REVISI 2: Bottom Dock. Mirror runtime dari settings.proofing.panelVisible dan panelHeight.
+  isProofingPanelVisible: boolean;
+  proofingPanelHeight: number;
+  bottomDockActiveTab: 'proofing' | 'find' | 'findInFiles';
 }
 
 export interface UpdateState {
@@ -1181,12 +1230,17 @@ export interface TrayConfig {
 }
 
 export interface ProofingSettings {
-  enabled: boolean;
-  spellcheckEnabled: boolean;
-  grammarEnabled: boolean;
+  enabled: boolean; // master: false mematikan grammar dan spell, clear issue, hentikan timer
+  spellcheckEnabled: boolean; // false hanya mematikan spellcheck native, grammar tetap jalan
+  grammarEnabled: boolean; // false hanya mematikan rule engine grammar, spell tetap jalan
   language: 'auto' | 'id' | 'en';
   checkWhileTyping: boolean;
+  // REVISI 2: panel dipisah dari mesin. false hanya sembunyikan panel, mesin tetap jalan.
+  panelVisible: boolean;
+  panelHeight: number; // 120 sampai 400, default 200
 }
+
+export type BottomDockTab = 'proofing' | 'find' | 'findInFiles';
 
 export interface ProofingIssue {
   id: string;
@@ -1204,6 +1258,8 @@ export interface ProofingState {
   issuesByTabId: Record<string, ProofingIssue[]>;
   isChecking: boolean;
   lastCheckedAt: number | null;
+  // REVISI 2: turunan dari ProofingSettings, bukan sumber kebenaran baru. isPanelVisible mirror panelVisible.
+  isPanelVisible: boolean;
 }
 
 export interface OutlineItem {
@@ -1319,6 +1375,9 @@ export interface BookmarksFile {
 | **Bookmark anchor bisa re-resolve** | `OutlineBookmarkService` | Slug + teks + lineNumber, stale ditandai bukan dihapus diam-diam |
 | **Proofing issue derivatif** | `proofingStore` | Issue tidak dipersist, dihitung ulang dari buffer |
 | **Outline active heading tunggal per tab** | `uiStore` + `outlineStore` | Hanya satu `activeHeadingId` per tab aktif |
+| **Mesin vs panel proofing dipisah** | `proofingStore` + `settings.json` | `panelVisible = false` tidak boleh clear issue atau hentikan timer |
+| **Satu tab Bottom Dock tampil** | `uiStore.bottomDockActiveTab` | Hanya 1 dari 3 tab tampil, tidak ada 3 panel bertumpuk |
+| **Tinggi Bottom Dock valid** | `settings.json` | `panelHeight` dalam [120, 400], di luar itu clamp ke batas terdekat |
 
 
 ### ✅ Checklist Done — §10 State Model
@@ -1540,34 +1599,53 @@ Sumber scroll: editor | preview | outline-click
        - Preview: IntersectionObserver pada h1-h6 di DocumentViewer, pilih heading dengan top terdekat di atas viewport
        - Editor: petakan scrollTop ke lineNumber via lineHeight, cari heading terakhir sebelum line itu
     -> set activeHeadingId di uiStore + outlineStore (per tab)
-    -> jika outlineFollowMode === 'highlight+scroll' dan sumber bukan outline-click:
+    -> jika outlineFollowMode === 'highlight+scroll':
        -> TableOfContents scrollIntoView({block:'nearest'}) ke item aktif
+    -> ATURAN REVISI 2: larangan auto-scroll saat sumber outline-click DIHAPUS. Klik outline bukan pengecualian.
     -> jika sumber adalah preview dan autoScroll ON: editor scrollTop proporsional + snap ke heading terdekat
     -> jika sumber adalah editor dan autoScroll ON: preview scroll ke elementId heading aktif
-  -> Klik outline:
-    -> handleTocClick(item) -> set activeHeadingId -> editor scroll ke lineNumber + preview scrollIntoView ke elementId
+  -> Klik outline (REVISI 2, wajib ensureVisible):
+    -> handleTocClick(item) -> set activeHeadingId -> editor scroll ke lineNumber + preview scrollIntoView ke elementId + outline scrollIntoView({block:'nearest'}) ke item yang diklik
+    -> Jika item yang diklik ter-filter atau parent collapsed, expand parent dulu, lalu ensureVisible. Jangan biarkan klik tidak menggerakkan outline.
 ```
 
 ### 11.11 Pipeline: Proofing (BARU v1.7)
 
 ```text
 User ketik di editor -> tabStore.setBuffer
-  -> useProofing debounce 500ms (hanya tab aktif, hanya jika proofing.enabled && proofing.grammarEnabled)
+  -> useProofing debounce 500ms (hanya tab aktif, hanya jika proofing.enabled)
+    -> Hitung apa yang dicek dari 2 flag terpisah, bukan 1 toggle:
+       - Jika proofing.grammarEnabled = true, jalankan rule engine grammar ID/EN.
+       - Jika proofing.spellcheckEnabled = true, jalankan spellcheck native.
+       - Jika keduanya false tapi proofing.enabled = true, hasil 0 issue, bukan error.
+       - Jika proofing.enabled = false, jangan cek sama sekali.
     -> IPC proofing:check({tabId, content, language}) atau cek lokal di renderer via grammarRules
       -> ProofingService: jalankan aturan ID/EN, timeout 1000ms, cap 200 issue
       -> kembalikan ProofingIssue[] (line, col, message, suggestion, ruleId)
     -> proofingStore.setIssues(tabId, issues)
-  -> User klik issue di ProofingPanel -> useProofing.jumpToIssue(issue)
-    -> tabStore.activateTab + editor scroll ke lineNumber + setSelectionRange
-  -> User toggle proofing OFF:
+  -> User klik issue di ProofingPanel di Bottom Dock -> useProofing.jumpToIssue(issue)
+    -> tabStore.activateTab + editor scroll ke lineNumber + setSelectionRange + Bottom Dock tetap di bawah, tidak pindah ke samping
+  -> User toggle master proofing OFF:
     -> IPC proofing:setEnabled(false) -> settings:set({proofing.enabled:false})
-    -> proofingStore.clearIssues(tabId) + batalkan timer + spellcheck native dimatikan
+    -> proofingStore.clearIssues(tabId) + batalkan timer + matikan grammar dan spell
+    -> Panel TETAP tampil dengan empty state + tombol hidupkan lagi. Dilarang return null.
+  -> User toggle grammar saja OFF:
+    -> IPC proofing:setGrammarEnabled(false) -> settings:set({proofing.grammarEnabled:false})
+    -> Cek ulang tanpa grammar, issue grammar hilang, issue spell tetap ada. Spellcheck native tetap jalan.
+  -> User toggle spell saja OFF:
+    -> IPC proofing:setSpellEnabled(false) -> settings:set({proofing.spellcheckEnabled:false})
+    -> Matikan spellcheck native saja, issue grammar tetap ada.
+  -> User ganti bahasa:
+    -> IPC proofing:setLanguage('id' | 'en' | 'auto') -> cek ulang dengan aturan bahasa baru
+  -> User klik X di header panel:
+    -> IPC proofing:setPanelVisible(false) -> settings:set({proofing.panelVisible:false})
+    -> Hanya sembunyikan panel. Mesin tetap jalan, issue tetap dihitung, StatusBar tetap tampil jumlah issue. Untuk tampilkan lagi: Toolbar toggle panel, StatusBar klik indikator proofing, atau menu View ke Proofing Panel.
 ```
 
 ### 11.12 Pipeline: Outline Bookmark dan Tag (BARU v1.7)
 
 ```text
-User klik ikon bookmark di outline / context menu outline / context menu editor
+User klik tombol bookmark 24x24 di baris outline / chip tag di baris outline / context menu outline / context menu editor
   -> useOutlineBookmarks.toggleBookmark({filePath, headingSlug, headingText, lineNumber})
     -> outlineStore toggle optimistik
     -> IPC outline:toggleBookmark(payload) -> zod.parse
@@ -1619,7 +1697,7 @@ Saat load dokumen:
 
 ## 12. Routes dan API / Entry Points (unified)
 
-**IPC channels (56):**
+**IPC channels (60, REVISI 2):**
 
 | Grup | Channel |
 | :--- | :--- |
@@ -1635,7 +1713,7 @@ Saat load dokumen:
 | **`update:*` (5)** | **`check`, `download`, `install`, `status`, `cancel`** |
 | **`i18n:*` (2)** | **`getLocale`, `setLocale`** |
 | **`tray:*` (3)** | **`show`, `hide`, `setTooltip`** |
-| **`proofing:*` (2, BARU v1.7)** | **`check`, `setEnabled`** |
+| **`proofing:*` (6, BARU v1.7, REVISI 2)** | **`check`, `setEnabled`, `setGrammarEnabled`, `setSpellEnabled`, `setLanguage`, `setPanelVisible`** |
 | **`outline:*` (2, BARU v1.7)** | **`toggleBookmark`, `setTags`** |
 
 **Non-IPC entry points (renderer-local):**
@@ -1651,7 +1729,8 @@ Saat load dokumen:
 | **Auto-scroll toggle** | `FormattingToolbar` ke `uiStore.toggleAutoScroll` |
 | **TOC Sync toggle** | `FormattingToolbar` ke `uiStore.toggleSyncScrollWithToc` |
 | **Outline Follow toggle** | `FormattingToolbar` / `TableOfContents` ke `uiStore.setOutlineFollowMode` |
-| **Proofing toggle** | `FormattingToolbar` / `StatusBar` / menu Edit ke `useProofing.toggle` |
+| **Proofing toggle granular** | `FormattingToolbar` / `StatusBar` / menu Edit / header Bottom Dock ke `useProofing.toggle`, `toggleGrammar`, `toggleSpell`, `setLanguage`, `togglePanel` |
+| **Bottom Dock tab** | `BottomDock` ke `uiStore.setBottomDockActiveTab` |
 | **Copy MD** | `FormattingToolbar` ke `navigator.clipboard.writeText(buffer)` |
 | **Right-click Editor/Preview/Tab/Outline** | `useContextMenu` ke IPC `app:showContextMenu` |
 | **Theme/Font/Size/Page/Margin** | `FormattingToolbar` ke `settings:set` (debounced) |
@@ -1680,6 +1759,7 @@ Saat load dokumen:
 - **`window:newWindow` / `window:detachTab`: max 1 / detik (menghindari spam window).**
 - **`tray:*`: max 5 / detik.**
 - **`proofing:check`: max 1 / 500ms per tab, debounce, timeout 1000ms.**
+- **`proofing:setGrammarEnabled` / `setSpellEnabled` / `setLanguage` / `setPanelVisible`: max 5 / detik, debounce settings 500ms. `setPanelVisible` tidak boleh memicu `clearIssues`.**
 - **`outline:toggleBookmark` / `outline:setTags`: max 5 / detik, debounce save 500ms.**
 
 
@@ -1688,7 +1768,7 @@ Saat load dokumen:
 - [x] IPC inti jalan: `file:*` (12), `recent:*` (5), `settings:*` (4), `session:*` (3), `window:*` (8), `app:*` dasar, `dialog:*` (1), `shell:*` (2), `find:*` (3), `update:*` (5), `i18n:*` (2), `tray:*` (3). Total inti **52 channel** jalan. — ✅ DONE
 - [x] Entry renderer-local inti jalan: TOC klik, zoom, paged, auto-scroll toggle lama, TOC sync toggle lama, Copy MD, tab, find, pin, language, check update, tray. — ✅ DONE
 - [ ] Perluas payload `app:showContextMenu` menjadi state-aware: `canUndo`, `canRedo`, `canPaste` (dicek di main via clipboard), `cursorOffset`, `lineNumber`, `headingId`, `isBookmarked`, `tags`, `proofingEnabled`, `isLink`, `linkUrl`. Tambah tipe `'outline'`. — ⏳ SISA (S4)
-- [ ] Tambah `proofing:*` (2: `check`, `setEnabled`) + `outline:*` (2: `toggleBookmark`, `setTags`) → total 56 channel. — ⏳ SISA (S2 + S3)
+- [ ] Tambah `proofing:*` (6: `check`, `setEnabled`, `setGrammarEnabled`, `setSpellEnabled`, `setLanguage`, `setPanelVisible`) + `outline:*` (2: `toggleBookmark`, `setTags`) → total 60 channel. — ⏳ SISA (S2 + S3 + S5)
 - [ ] Entry baru: `DocumentViewer.onScroll`, `TableOfContents.onScroll` + `onContextMenu('outline')`, toggle proofing (toolbar/StatusBar/menu Edit/context menu), toggle outline follow, bookmark heading `Ctrl+Shift+B`. — ⏳ SISA (S1 + S2 + S3 + S4)
 - [x] Rate limit inti jalan. Rate limit baru (`proofing:check`, `outline:toggleBookmark/setTags`, `app:showContextMenu` 5/detik) ikut S2–S4. — ✅ DONE (inti) / ⏳ SISA (baru)
 
@@ -1717,7 +1797,7 @@ Saat load dokumen:
 4. Jika `outlineFollowMode === 'highlight+scroll'`, panel outline auto-scroll ke item aktif dengan `scrollIntoView({block:'nearest'})`.
 5. Jika `outlineFollowMode === 'highlight'`, outline hanya highlight tanpa auto-scroll.
 6. Jika `outlineFollowMode === 'off'`, outline tidak ikut sama sekali.
-7. Klik heading di `TableOfContents` ke `useOutlineSync.handleTocClick(item)`: editor `scrollTop := (lineNumber-1)*lineHeight`, preview `scrollIntoView({behavior:'smooth'})`, set `activeHeadingId`.
+7. Klik heading di `TableOfContents` ke `useOutlineSync.handleTocClick(item)`: editor `scrollTop := (lineNumber-1)*lineHeight`, preview `scrollIntoView({behavior:'smooth'})`, set `activeHeadingId`, lalu outline `scrollIntoView({block:'nearest'})` ke item yang diklik. REVISI 2: langkah outline ini wajib, terlepas dari followMode. Jika parent collapsed, expand dulu.
 8. Jika `ui.syncScrollWithToc === false`, klik outline tetap lompat, tapi scroll editor/preview tidak mengubah outline.
 9. Scroll lock: saat scroll programatik berjalan, sumber lain diabaikan sampai lock dilepas (max 300ms atau saat scroll selesai).
 
@@ -1841,20 +1921,24 @@ Saat load dokumen:
 4. Tab dihapus dari source window; `session:save` debounce.
 5. Broadcast `window:tabTransferred` ke semua window re-render.
 
-### 13.24 Proofing Flow (BARU v1.7)
-1. User ketik, berhenti 500ms, `useProofing` cek tab aktif kalau proofing ON.
+### 13.24 Proofing Flow (BARU v1.7, REVISI 2: mesin vs panel dipisah, Bottom Dock)
+1. User ketik, berhenti 500ms, `useProofing` cek tab aktif kalau `proofing.enabled` true. Cek grammar hanya kalau `grammarEnabled` true, cek spell hanya kalau `spellcheckEnabled` true.
 2. `ProofingService` jalankan aturan, cap 200 issue, timeout 1000ms.
-3. `ProofingPanel` tampil daftar issue, StatusBar tampil jumlah issue + indikator proofing ON/OFF.
-4. Klik issue ke lompat ke lineNumber + sorot range.
-5. Toggle proofing OFF via Toolbar / StatusBar / menu Edit / context menu editor: clear issue, hentikan timer, matikan spellcheck native.
-6. Toggle proofing ON lagi: cek ulang tab aktif.
+3. `ProofingPanel` di tab Proofing di Bottom Dock di bawah tampil daftar issue, StatusBar tampil jumlah issue + indikator proofing ON/OFF + indikator panel tampil atau tersembunyi.
+4. Klik issue ke lompat ke lineNumber + sorot range. Bottom Dock tetap di bawah.
+5. Toggle master OFF via Toolbar, StatusBar, menu Edit, context menu editor, atau header Bottom Dock: clear issue, hentikan timer, matikan grammar dan spell. Panel TETAP tampil dengan empty state + tombol Hidupkan Proofing. Dilarang hilang.
+6. Toggle grammar saja OFF: cek ulang tanpa grammar, issue spell tetap ada. Toggle spell saja OFF: matikan spellcheck native saja, issue grammar tetap ada.
+7. Toggle bahasa: cek ulang dengan aturan bahasa baru.
+8. Klik X di header panel: hanya sembunyikan panel via `proofing:setPanelVisible(false)`. Mesin tetap jalan. Tampilkan lagi via Toolbar, StatusBar, atau menu View ke Proofing Panel.
+9. Resize Bottom Dock: drag splitter, tinggi clamp 120 sampai 400, persist ke `proofing.panelHeight` debounce 500ms.
+10. Toggle proofing ON lagi: cek ulang tab aktif.
 
-### 13.25 Outline Bookmark dan Tag Flow (BARU v1.7)
-1. User klik ikon bookmark di outline, atau `Ctrl+Shift+B`, atau context menu outline/editor.
+### 13.25 Outline Bookmark dan Tag Flow (BARU v1.7, REVISI 2: bisa diklik dari baris)
+1. User klik tombol bookmark 24x24 di baris outline, atau klik chip tag di baris outline, atau `Ctrl+Shift+B`, atau context menu outline/editor.
 2. `outlineStore` toggle optimistik, lalu IPC `outline:toggleBookmark`, lalu `bookmarks.json` atomic write.
 3. User tambah tag: pilih tag lama atau buat tag baru (label + warna), lalu IPC `outline:setTags`.
 4. User filter outline: Semua / Bookmarked / per tag. Filter disimpan per tab ke `session.json` v6.
-5. User klik bookmark di daftar Bookmarked: lompat ke heading di editor + preview.
+5. User klik bookmark di daftar Bookmarked: lompat ke heading di editor + preview + outline ensureVisible ke item itu.
 6. Setelah edit besar, `OutlineBookmarkService.reResolve` update lineNumber bookmark atau tandai stale.
 
 ### 13.26 Outline Context Menu Flow (BARU v1.7)
@@ -1874,8 +1958,8 @@ Saat load dokumen:
 - [ ] §13.3 Outline Sync 3 Arah (revisi total): editor→preview + preview→editor + editor/preview→outline highlight + auto-scroll. Klik outline ke editor+preview sudah jalan, sisanya belum. — ⏳ SISA (S1)
 - [ ] §13.5 Auto-scroll Ketikan + Preview→Editor: editor→preview proporsional sudah jalan, preview→editor berbasis heading belum. Fallback persentase hanya kalau heading tidak ditemukan. — ⏳ SISA (S1)
 - [ ] §13.9 Context Menu Lengkap: kerangka native jalan, isi lengkap + menu outline + disabled state belum. — ⏳ SISA (S4)
-- [ ] §13.24 Proofing Flow: ketik→debounce→cek→panel→klik issue lompat + toggle OFF/ON. — ⏳ SISA (S2)
-- [ ] §13.25 Bookmark & Tag Flow: klik ikon bookmark / `Ctrl+Shift+B` / context menu → toggle → persist → filter → klik bookmark lompat → re-resolve. — ⏳ SISA (S3)
+- [ ] §13.24 Proofing Flow Revisi 2: ketik→debounce→cek granular→Bottom Dock→klik issue lompat + toggle master/grammar/spell terpisah + X hanya sembunyikan panel + resize persist. — ⏳ SISA (S2 + S5)
+- [ ] §13.25 Bookmark & Tag Flow Revisi 2: klik tombol bookmark 24x24 di baris / klik chip tag di baris / `Ctrl+Shift+B` / context menu → toggle → persist → filter → klik bookmark lompat + ensureVisible → re-resolve. — ⏳ SISA (S3 + S6)
 - [ ] §13.26 Outline Context Menu Flow: right-click item outline → menu native outline → aksi bookmark/tag/filter. — ⏳ SISA (S3 + S4)
 - [ ] §13.27 Context Menu Editor dengan State: `canUndo/canRedo/canPaste/isBookmarked` dihitung sebelum IPC, Copy disabled tanpa seleksi, Paste disabled kalau clipboard kosong. — ⏳ SISA (S4)
 
@@ -1891,13 +1975,13 @@ Saat load dokumen:
 | `TabBar` | `TabBar.tsx` | **⭐ `overflow-x-auto` + `mask-image`; `@dnd-kit` sortable + drag-out-to-detach; `useContextMenu('tab')` top-level; pinned order enforced.** |
 | `TabItem` | `TabItem.tsx` | **⭐ title, dirty `•`, close `×`, pin icon pin (jika `isPinned`), middle-click close.** |
 | `FindReplaceBar` | `FindReplaceBar.tsx` | non-modal, collapsible; history dropdown; **`extendedUnicode` toggle**. |
-| `FindResultsPanel` | `FindResultsPanel.tsx` | grouped by tab; klik ke activate tab. |
-| `FindInFilesPanel` | `FindInFilesPanel.tsx` | grouped by file; tombol Replace in Files (dry-run). |
+| `BottomDock` | `BottomDock.tsx` | **REVISI 2: 1 container di bawah, 3 tab (Proofing, Find Results, Find in Files), hanya 1 tampil, tinggi 200 resizable 120 sampai 400, persist `proofing.panelHeight`, splitter, collapse header 32.** |
+| `FindInFilesPanel` | `FindInFilesPanel.tsx` | grouped by file; tombol Replace in Files (dry-run). Tampil di dalam tab Find in Files di Bottom Dock. |
 | `DocumentEditor` | `DocumentEditor.tsx` | `forwardRef`; `onScroll`; `onContextMenu` lengkap. |
 | `DocumentViewer` | `DocumentViewer.tsx` | `forwardRef`; props `zoomLevel`, `isPagedMode`; `onScroll`; `onContextMenu`; `IntersectionObserver` untuk scroll-spy. |
-| `TableOfContents` | `TableOfContents.tsx` | **`useUIStore()` + `useOutlineSync()` + `useOutlineBookmarks()` top-level; resizable width; bookmark icon; chip tag; filter; `onContextMenu('outline')`; auto-scroll ke item aktif.** |
+| `TableOfContents` | `TableOfContents.tsx` | **`useUIStore()` + `useOutlineSync()` + `useOutlineBookmarks()` top-level; resizable width; tombol bookmark 24x24 bisa diklik per baris; chip tag bisa diklik untuk filter; filter; `onContextMenu('outline')`; auto-scroll ke item aktif; klik outline wajib ensureVisible.** |
 | `OutlineTagFilter` | `OutlineTagFilter.tsx` | **BARU v1.7: filter Semua / Bookmarked / per tag + search outline.** |
-| `ProofingPanel` | `ProofingPanel.tsx` | **BARU v1.7: daftar issue, klik ke lompat, tombol toggle proofing, empty state saat proofing OFF.** |
+| `ProofingPanel` | `ProofingPanel.tsx` | **BARU v1.7, REVISI 2: di dalam tab Proofing di Bottom Dock di bawah, bukan kolom kanan. Header berisi 3 toggle terpisah (master, grammar, spell) + pilih bahasa + tombol sembunyikan panel. Panel selalu tampil saat panelVisible true, termasuk empty state saat master OFF. Tombol X hanya sembunyikan panel.** |
 | `TopNav` | `TopNav.tsx` | Tombol Save/Open; **`LanguageSwitcher`**. |
 | `ExportModal` | `ExportModal.tsx` | **⭐ opsi PDF Vector (selectable) vs Raster (print quality)**. |
 | `ZenReviewModal` | `ZenReviewModal.tsx` | Tidak berubah. |
@@ -1932,25 +2016,31 @@ export default function App() {
   useUpdate();
   const activeTab = tabState.tabs.find(t => t.id === tabState.activeTabId) ?? null;
 
+  // REVISI 2: layout dikunci. Baris tengah flex, Bottom Dock di bawah, bukan di samping.
+  // Dilarang menaruh ProofingPanel sebagai sibling sebelum DocumentViewer tanpa container.
   return (
-    <>
+    <div className="flex flex-col h-screen">
       <FormattingToolbar />
       <UpdateBanner status={update.status} version={update.availableVersion} />
       <FindReplaceBar />
       <TabBar />
-      <TableOfContents />
-      <ProofingPanel />
-      {activeTab && uiState.viewMode !== 'editor' && (
-        <DocumentViewer
-          ref={previewRef}
-          zoomLevel={uiState.zoomLevel}
-          isPagedMode={uiState.isPagedMode}
-          locale={locale}
-        />
-      )}
-      <FindResultsPanel />
-      <FindInFilesPanel />
-    </>
+      <div className="flex flex-1 min-h-0">
+        <TableOfContents />
+        {activeTab && uiState.viewMode !== 'preview' && (
+          <DocumentEditor ref={editorRef} />
+        )}
+        {activeTab && uiState.viewMode !== 'editor' && (
+          <DocumentViewer
+            ref={previewRef}
+            zoomLevel={uiState.zoomLevel}
+            isPagedMode={uiState.isPagedMode}
+            locale={locale}
+          />
+        )}
+      </div>
+      <BottomDock />
+      <StatusBar />
+    </div>
   );
 }
 ```
@@ -1982,12 +2072,19 @@ export function TableOfContents() {
   const bookmarks = useOutlineBookmarks();    // top-level
   const { handleContextMenu } = useContextMenu('outline'); // top-level
   const { t } = useI18n();                    // top-level
+  const listRef = useRef<HTMLDivElement>(null); // REVISI 2: ref untuk ensureVisible
   // Semua hook di atas, baru early return di bawah
   if (!uiState.isTocVisible) return null;
   return (
     <aside onContextMenu={handleContextMenu}>
       <OutlineTagFilter />
-      {/* daftar outline, bookmark icon, chip tag, auto-scroll ke activeHeadingId */}
+      <div ref={listRef}>
+        {/* REVISI 2, tiap baris wajib: */}
+        {/* 1. button teks heading: onClick handleTocClick, lalu ensureVisible ke item itu */}
+        {/* 2. button bookmark 24x24: onClick toggleBookmark, aria-label, selalu tampil kalau bookmarked */}
+        {/* 3. chip tag button: onClick filter ke tag itu, klik lagi kembali ke Semua */}
+        {/* 4. keyboard: Enter dan Space aktifkan tombol yang fokus */}
+      </div>
     </aside>
   );
 }
@@ -2019,9 +2116,28 @@ export function UpdateBanner({ status, version }: { status: UpdateStatus; versio
 export function ProofingPanel() {
   const proofing = useProofing();              // top-level
   const { t } = useI18n();                     // top-level
+  // REVISI 2: DILARANG return null saat enabled false. Panel tetap tampil agar user bisa hidupkan lagi.
   // Jangan panggil hook kondisional di dalam daftar issue
-  if (!proofing.enabled) return null;
-  return ( /* daftar issue, klik ke jumpToIssue */ );
+  // if (!proofing.panelVisible) return null; // ini hanya di BottomDock, bukan di sini, dan hanya sembunyikan panel
+  return (
+    <section>
+      {/* Header: master toggle, grammar toggle, spell toggle, select bahasa, tombol X sembunyikan panel */}
+      {/* Empty state 1: master OFF -> teks OFF + tombol Hidupkan Proofing */}
+      {/* Empty state 2: master ON tapi 0 issue -> teks Tidak ada issue */}
+      {/* Daftar issue, klik ke jumpToIssue */}
+    </section>
+  );
+}
+
+export function BottomDock() {
+  const uiState = useUIStore();               // top-level
+  const proofing = useProofing();             // top-level
+  const search = useSearchStore();            // top-level
+  // Semua hook di atas, baru early return di bawah
+  if (!uiState.isProofingPanelVisible && uiState.bottomDockActiveTab === 'proofing') return null;
+  // Bottom Dock selalu di bawah, tinggi proofingPanelHeight, resizable 120 sampai 400
+  // Tab: Proofing | Find Results | Find in Files, hanya 1 tampil
+  return ( /* <BottomDockTabs /> + tab aktif */ );
 }
 ```
 
@@ -2033,12 +2149,12 @@ export function ProofingPanel() {
 - [x] `App.tsx`, `TabBar`, `TabItem`, `FindReplaceBar`, `FindResultsPanel`, `FindInFilesPanel`, `DocumentEditor` dasar, `TopNav`, `ExportModal`, `ZenReviewModal`, `CodeScriptModal`, `RecentFilesMenu`, `UnsavedChangesDialog`, `ConflictDialog`, `RecoveryPrompt`, `StatusBar` inti, `UpdateBanner`, `LanguageSwitcher`, `ErrorBoundary`, Native Menu inti, Tray Menu jalan. — ✅ DONE
 - [x] `DocumentEditor`: `forwardRef`, `onScroll`, `onContextMenu` kerangka jalan (isi menu 4 item). — ✅ DONE (kerangka)
 - [x] `TableOfContents`: daftar heading + tombol Sync + resizable width jalan (sesuai screenshot: tanpa bookmark/tag/filter). — ✅ DONE (daftar)
-- [ ] `TableOfContents` interaktif: ikon bookmark per heading, chip tag, search/filter outline, tombol filter Bookmarked, `onContextMenu('outline')`, ref container + auto-scroll ke item aktif + highlight. — ⏳ SISA (S1 + S3 + S4)
+- [ ] `TableOfContents` interaktif Revisi 2: tombol bookmark 24x24 bisa diklik per baris, chip tag bisa diklik per baris untuk filter, search/filter outline, tombol filter Bookmarked, `onContextMenu('outline')`, ref container + auto-scroll ke item aktif + highlight + klik outline wajib ensureVisible. — ⏳ SISA (S1 + S3 + S4 + S6)
 - [ ] `DocumentViewer`: tambah `onScroll` + ref heading + `IntersectionObserver` scroll-spy. Preview saat ini tidak kelihatan punya pengait aktif ke outline. — ⏳ SISA (S1)
-- [ ] `ProofingPanel`: daftar issue per tab aktif, klik lompat + sorot range, tombol toggle, empty state saat OFF. — ⏳ SISA (S2)
+- [ ] `ProofingPanel` Revisi 2: di Bottom Dock di bawah, daftar issue per tab aktif, klik lompat + sorot range, 3 toggle di header (master, grammar, spell) + pilih bahasa + tombol X sembunyikan panel, empty state saat master OFF dengan tombol hidupkan lagi. Panel tidak boleh hilang. — ⏳ SISA (S2 + S5)
 - [ ] `OutlineTagFilter`: filter Semua / Bookmarked / per tag + search outline. — ⏳ SISA (S3)
-- [ ] `FormattingToolbar`: tambah toggle proofing + toggle outline follow, tetap overflow-scroll. — ⏳ SISA (S1 + S2)
-- [ ] `StatusBar`: tambah indikator proofing ON/OFF + jumlah issue + filter outline aktif. — ⏳ SISA (S1 + S2 + S3)
+- [ ] `FormattingToolbar` Revisi 2: tambah toggle master proofing + toggle panel proofing + toggle outline follow, tetap overflow-scroll. — ⏳ SISA (S1 + S2 + S5)
+- [ ] `StatusBar` Revisi 2: tambah indikator proofing ON/OFF + jumlah issue + indikator panel tampil atau tersembunyi (klik untuk tampilkan lagi) + filter outline aktif. — ⏳ SISA (S1 + S2 + S3 + S5)
 - [x] §14.1 hooks top-level untuk komponen inti jalan. Hook proofing / outline / outline-bookmarks harus top-level juga saat S1–S3 dikerjakan. — ✅ DONE (inti) / ⏳ SISA (baru)
 
 
@@ -2348,6 +2464,33 @@ linux:
 
 ---
 
+
+### 17.5 Test Revisi 2 (wajib, menutup bug screenshot)
+
+Test lama lulus tapi bug lolos karena tidak ada test untuk 3 hal ini. Test di bawah wajib lulus sebelum v1.7 DONE.
+
+**Proofing Bottom Dock + disable granular:**
+- [ ] Panel tetap tampil saat master OFF, dengan empty state + tombol Hidupkan Proofing. Tidak ada `return null` saat OFF.
+- [ ] Toggle grammar saja OFF: issue grammar hilang, issue spell tetap ada, spellcheck native tetap jalan.
+- [ ] Toggle spell saja OFF: issue grammar tetap ada, spellcheck native mati.
+- [ ] Toggle master OFF: issue hilang semua, timer berhenti, panel tetap tampil.
+- [ ] Klik X di header panel: panel hilang, mesin tetap jalan, issue tetap dihitung, StatusBar tetap tampil jumlah issue. Tampilkan lagi via Toolbar atau StatusBar.
+- [ ] Bottom Dock di bawah di 3 viewMode: Editor Only, Split, Preview Only. Tidak ada ProofingPanel sebagai kolom kanan.
+- [ ] Hanya 1 tab Bottom Dock tampil: Proofing, Find Results, atau Find in Files. Tidak ada 3 panel bertumpuk.
+- [ ] Resize Bottom Dock: drag splitter, tinggi clamp 120 sampai 400, restart app tinggi tetap sama (persist `panelHeight`).
+- [ ] Ganti bahasa proofing: cek ulang dengan aturan bahasa baru, issue lama tidak tertinggal.
+
+**Outline klik + bookmark/tag bisa diklik:**
+- [ ] Klik sub-outline di dokumen 97 heading: editor lompat, preview lompat, outline sendiri scroll ke item yang diklik (ensureVisible), terlepas dari followMode.
+- [ ] Klik tombol bookmark 24x24 di baris outline: bookmark toggle, ikon berubah, persist ke `bookmarks.json`.
+- [ ] Klik chip tag di baris outline: filter ke tag itu. Klik lagi: kembali ke Semua.
+- [ ] Tombol bookmark bisa difokus keyboard dan diaktifkan dengan Enter dan Space.
+- [ ] Klik heading yang parent-nya collapsed: parent expand dulu, lalu ensureVisible.
+
+**IPC:**
+- [ ] `proofing:setGrammarEnabled`, `setSpellEnabled`, `setLanguage`, `setPanelVisible` tervalidasi zod, payload invalid tidak crash main.
+- [ ] Total IPC 60, bukan 56. Test hitung channel gagal kalau masih 56.
+
 ## 18. Timeline (60 hari kerja)
 
 Timeline ini adalah perencanaan ulang dari awal untuk v1.7. Urutan dibuat supaya fitur paling berisiko (outline sync dan proofing) tidak dikerjakan di akhir.
@@ -2356,7 +2499,7 @@ Timeline ini adalah perencanaan ulang dari awal untuk v1.7. Urutan dibuat supaya
 | :--- | :--- |
 | D1-D2 | Scaffold Electron + Vite + React; port `src/` v1.6; hello-window. |
 | D3-D4 | `FileService` + `FileProvider` + atomic write + unit test. |
-| D5-D6 | IPC registry (56 channel) + zod + `preload.ts` + `ContextMenuService` skeleton 4 builder. |
+| D5-D6 | IPC registry (60 channel) + zod + `preload.ts` + `ContextMenuService` skeleton 4 builder. |
 | D7-D8 | `RecentFilesService` + `SettingsService` (v4 ke v5) + `SessionService` (v5 ke v6 multi-window + outline) + `OutlineBookmarkService` (v1). |
 | D9-D10 | **`tabStore` refactor** + `useTabSession` + `StatusBar` (proofing + outline filter). |
 | D11 | **`TabBar` + `TabItem` + keyboard nav + drag-reorder (`@dnd-kit`).** |
@@ -2383,6 +2526,8 @@ Timeline ini adalah perencanaan ulang dari awal untuk v1.7. Urutan dibuat supaya
 | D58-D59 | Bugfix e2e + security checklist §17.4 + UI persistence checklist + i18n missing-keys clean + proofing/outline sanity. |
 | D60 | Beta release **v1.7.0** (signed) + dokumentasi user + UPDATE_GUIDE + USER_GUIDE proofing/outline/bookmark/context menu. |
 
+
+- [ ] **D60-D62 (REVISI 2, 25 Nov 2026, 3 hari):** D60 Bottom Dock + 3 toggle + X sembunyikan panel, D61 outline ensureVisible + bookmark/tag klik di baris, D62 test §17.5 + update CHANGELOG. — ⏳ SISA (S5 + S6)
 
 ### ✅ Checklist Done — §18 Timeline (60 hari kerja)
 
@@ -2482,7 +2627,7 @@ Timeline ini adalah perencanaan ulang dari awal untuk v1.7. Urutan dibuat supaya
 > §19 di bawah ini sudah ditandai per item: `[x] ✅ DONE` = sudah lulus, `[ ] ⏳ SISA` = gerbang rilis. v1.7 baru DONE kalau semua `[ ]` di §19 habis.
 >
 > - [x] Repo, build hijau Win/Linux, regression v1.6, save/Save As inti, file association, dbl-click, native menu File inti, recent, dirty tracking, close guard, crash recovery, konflik eksternal, atomic write inti, export, PDF vektor, tabs, pinning, overflow, tab context menu, find/regex/extended, Find All, Find in Files, Replace in Files, Find history, auto-update, signing, tray, multi-window, hooks inti, electron-builder, `latest.yml`, docs inti. — ✅ DONE
-> - [ ] SISA: session v6 + settings v5 + bookmarks v1 (migrasi benar), toolbar toggle proofing/follow, outline sync 3 arah + follow mode + anti feedback loop, outline klik (klik sudah DONE, sisanya SISA), proofing toggle/panel/bahasa/offline, bookmark/tag/filter/re-resolve, context menu lengkap 4 konteks + disabled state + label i18n baru, Full UI persistence field baru, hooks proofing/outline, security §17.4 (4 item baru), IPC proofing/outline invalid tidak crash, USER_GUIDE bab baru, i18n missing-keys 0 termasuk proofing/outline/contextMenu. — ⏳ SISA
+> - [ ] SISA: session v6 + settings v5 + bookmarks v1 (migrasi benar, termasuk `proofing.panelVisible` dan `panelHeight` di dalam v5), toolbar toggle master proofing + toggle panel + toggle follow, outline sync 3 arah + follow mode + anti feedback loop, outline klik wajib ensureVisible, proofing Bottom Dock di bawah + toggle master/grammar/spell terpisah + bahasa + X hanya sembunyikan panel + resize persist, bookmark/tag bisa diklik dari baris outline + filter + re-resolve, context menu lengkap 4 konteks + disabled state + label i18n baru, Full UI persistence field baru, hooks proofing/outline, security §17.4 (4 item baru), IPC 60 proofing/outline invalid tidak crash, USER_GUIDE bab baru, i18n missing-keys 0 termasuk proofing/outline/contextMenu + Bottom Dock. — ⏳ SISA
 
 
 ---
@@ -2492,20 +2637,20 @@ Timeline ini adalah perencanaan ulang dari awal untuk v1.7. Urutan dibuat supaya
 | Fase | Deliverable |
 | :--- | :--- |
 | **F0** | Dokumen perencanaan ini (blueprint unified v1.7 + outline sync 3 arah + proofing + bookmark/tag + context menu lengkap). |
-| **F1** (M1) | **DocFlow Studio Desktop v1.7**: seluruh fitur v1.6 + **outline sync 3 arah** + **proofing grammar/spell offline dengan toggle** + **outline bookmark dan tag** + **context menu lengkap editor/preview/tab/outline** + **settings v5 + session v6 + bookmarks v1 + 56 IPC**. Build signed. |
+| **F1** (M1) | **DocFlow Studio Desktop v1.7**: seluruh fitur v1.6 + **outline sync 3 arah + klik outline ensureVisible** + **proofing grammar/spell offline dengan 3 toggle terpisah + Bottom Dock di bawah** + **outline bookmark dan tag bisa diklik dari baris** + **context menu lengkap editor/preview/tab/outline** + **settings v5 + session v6 + bookmarks v1 + 60 IPC**. Build signed. |
 | **F2** (M2) | Tray start-with-system, tab pinning visual advanced (custom color), extended `\x{...}` di Find All in Files, PDF vektor untuk tabel kompleks, i18n locale tambahan (mis. `ms`, `es`), bookmark line ala Notepad++, grammar engine WASM opsional, outline virtualisasi untuk 5000+ heading. |
 | **F3** (M3) | Store publishing (MSIX, Flathub), telemetry opt-in lokal, PDF custom font embedding, grammar inline squiggle custom (butuh editor baru, bukan textarea). |
 | **F4** (M4) | macOS target (arm64 + x64), notarization, drag-to-dock file open, split view dua dokumen dalam satu window. |
 | **F5** (M5) | Plugin system (custom provider/export/locale/proofing-rule), WebDAV sync opt-in. |
 
-**Ringkasan (150 kata):** DocFlow Studio Desktop **v1.7** adalah perencanaan ulang dari awal yang mempertahankan seluruh kapabilitas v1.6 (authoring Markdown, export multi-format, integrasi OS native, multi-tab dengan drag-reorder/pin/session-restore, Find/Replace + Find All in Tabs + Find in Files, UI sync, Native Context Menu, Full UI State Persistence, signed auto-update, i18n ID/EN, tray, multi-window detach, PDF vektor) dan menambahkan empat paket terintegrasi: **(1) outline sync 3 arah** editor ke preview ke panel outline berbasis heading dengan anti feedback loop, **(2) proofing grammar/spell offline** dengan toggle enable/disable dan panel issue, **(3) bookmark dan tag heading** di outline dengan anchor re-resolve dan persist di `bookmarks.json` v1, dan **(4) context menu lengkap** untuk editor/preview/tab/outline dengan payload state-aware. Arsitektur memisahkan enam store renderer, `tabStore`, `uiStore`, `searchStore`, `updateStore`, `proofingStore`, `outlineStore`, dengan **56 IPC channel** tervalidasi zod, `session.json` **v6** dan `settings.json` **v5**. Timeline **60 hari kerja** menghasilkan build `.exe`/`.AppImage`/`.deb` **signed** + `latest.yml` untuk channel `stable` dan `beta`.
+**Ringkasan (150 kata):** DocFlow Studio Desktop **v1.7** adalah perencanaan ulang dari awal yang mempertahankan seluruh kapabilitas v1.6 (authoring Markdown, export multi-format, integrasi OS native, multi-tab dengan drag-reorder/pin/session-restore, Find/Replace + Find All in Tabs + Find in Files, UI sync, Native Context Menu, Full UI State Persistence, signed auto-update, i18n ID/EN, tray, multi-window detach, PDF vektor) dan menambahkan empat paket terintegrasi: **(1) outline sync 3 arah** editor ke preview ke panel outline berbasis heading dengan anti feedback loop, **(2) proofing grammar/spell offline** dengan toggle enable/disable dan panel issue, **(3) bookmark dan tag heading** di outline dengan anchor re-resolve dan persist di `bookmarks.json` v1, dan **(4) context menu lengkap** untuk editor/preview/tab/outline dengan payload state-aware. Revisi 2 mengunci proofing di Bottom Dock di bawah dengan toggle master, grammar, dan spell terpisah, panel tidak hilang saat OFF, dan klik outline wajib ensureVisible dengan bookmark dan tag bisa diklik dari baris. Arsitektur memisahkan enam store renderer, `tabStore`, `uiStore`, `searchStore`, `updateStore`, `proofingStore`, `outlineStore`, dengan **60 IPC channel** tervalidasi zod, `session.json` **v6** dan `settings.json` **v5**. Timeline **60 hari kerja** menghasilkan build `.exe`/`.AppImage`/`.deb` **signed** + `latest.yml` untuk channel `stable` dan `beta`.
 
 ---
 
 ### ✅ Checklist Done — §20 Roadmap + Ringkasan
 
 - [x] F0 Dokumen perencanaan ini (blueprint v1.7 + 4 paket) — ✅ DONE (dokumen ini, revisi checklist Done)
-- [ ] F1 (M1) DocFlow Studio Desktop v1.7: seluruh v1.6 + 4 paket + settings v5 + session v6 + bookmarks v1 + 56 IPC + build signed. — ⏳ SISA (menunggu S1–S4 lulus §17 + §19)
+- [ ] F1 (M1) DocFlow Studio Desktop v1.7: seluruh v1.6 + 4 paket + Revisi 2 (Bottom Dock + disable granular + outline ensureVisible + bookmark/tag klik) + settings v5 + session v6 + bookmarks v1 + 60 IPC + build signed. — ⏳ SISA (menunggu S1–S6 lulus §17 + §19)
 - [x] F2/F3/F4/F5 tetap roadmap, bukan scope v1.7: bookmark line Notepad++, grammar WASM opsional, outline virtualisasi 5000+ heading, grammar inline squiggle custom (butuh editor baru), store publishing, telemetry, macOS, plugin, WebDAV. — ✅ DONE (keputusan, tidak dikerjakan di v1.7)
-- [x] Ringkasan: v1.7 = v1.6 utuh + 4 paket terintegrasi, 6 store, 56 IPC, session v6, settings v5, 60 hari kerja. — ✅ DONE (spesifikasi)
+- [x] Ringkasan: v1.7 = v1.6 utuh + 4 paket terintegrasi, 6 store, 60 IPC, session v6, settings v5, 60 hari kerja. — ✅ DONE (spesifikasi)
 
