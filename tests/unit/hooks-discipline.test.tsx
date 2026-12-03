@@ -2,6 +2,7 @@ import { beforeAll, describe, it, expect, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import '../../src/locales'
 import App from '../../src/App'
+import { useUIStore } from '../../src/store/uiStore'
 
 const unsubscribe = vi.fn()
 
@@ -105,6 +106,7 @@ beforeAll(() => {
 
 describe('Hooks discipline (X1)', () => {
   it('App renders without hook count errors after toggling view modes', async () => {
+    useUIStore.setState({ viewMode: 'split' })
     render(<App />)
     // Wait for boot
     await waitFor(() => expect(screen.getByRole('textbox', { name: /Markdown editor/i })).toBeInTheDocument(), { timeout: 5000 })

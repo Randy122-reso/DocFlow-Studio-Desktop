@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '../../src/locales'
 import App from '../../src/App'
 import { useTabStore } from '../../src/store/tabStore'
+import { useUIStore } from '../../src/store/uiStore'
 import { installDocflowBridge } from '../helpers/docflowBridge'
 
 beforeAll(() => {
@@ -33,6 +34,7 @@ async function nextFrame() {
 
 describe('tab scroll persistence (SOLUSI.md #3)', () => {
   it('keeps live offsets in refs and commits them only when switching tabs', async () => {
+    useUIStore.setState({ viewMode: 'split' })
     render(<App />)
 
     const editor = await screen.findByRole('textbox', { name: /Markdown editor/i })

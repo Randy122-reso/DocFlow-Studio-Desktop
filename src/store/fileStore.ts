@@ -61,7 +61,7 @@ export const useFileStore = create<FileStore>((set) => ({
   encoding: 'utf-8',
   lineEnding: 'lf',
   settings: { ...DEFAULT_DOCUMENT_SETTINGS },
-  viewMode: 'split',
+  viewMode: 'preview',
   recents: [],
   toast: null,
   recovery: null,

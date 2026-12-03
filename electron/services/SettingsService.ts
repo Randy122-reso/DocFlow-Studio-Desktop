@@ -74,7 +74,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     isPagedMode: true,
     autoScroll: false,
     syncScrollWithToc: true,
-    viewMode: 'split',
+    viewMode: 'preview',
     isTocVisible: true,
     tocWidth: 280,
     toolbarScrollLeft: 0

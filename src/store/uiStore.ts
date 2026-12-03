@@ -6,7 +6,7 @@ const DEFAULT_UI_STATE: UIState = {
   isPagedMode: true,
   autoScroll: false,
   syncScrollWithToc: true,
-  viewMode: 'split',
+  viewMode: 'preview',
   isTocVisible: true,
   tocWidth: 240,
   toolbarScrollLeft: 0,
